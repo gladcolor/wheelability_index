@@ -179,3 +179,7 @@ body{display:grid;grid-template-columns:384px 1fr;background:#fff}
 .signote{font-size:.8rem;color:var(--asphalt-2);margin:.15rem 0 0}
 /* Street View in the sidewalk note */
 .maplibregl-popup-content .sv{display:block;width:100%;height:178px;border:0;border-radius:4px;margin:.55rem 0 .15rem;background:#E9EDEF}
+.maplibregl-popup-content .svbox:empty{height:160px;margin-top:.55rem;background:#EEF1F2;border-radius:4px}
+.maplibregl-popup-content .svimg img{display:block;width:100%;height:auto;aspect-ratio:7/4;object-fit:cover;margin-top:.55rem;border-radius:4px;background:#EEF1F2}
+.maplibregl-popup-content .svimg:hover img{outline:2px solid var(--sign);outline-offset:1px}
+.maplibregl-popup-content .svcap{display:block;font-size:.76rem;line-height:1.3;color:var(--asphalt-2);margin-top:.25rem}

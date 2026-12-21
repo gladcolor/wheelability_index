@@ -2,7 +2,7 @@
 
 Street view images hold enough detail to measure sidewalks and to find the signs and signals that make crossing safer. This project turns those measurements into a wheelchair mobility index (WMI) for 245 neighborhoods and 145,056 houses in Richland County, South Carolina.
 
-**[Read the report](https://gladcolor.github.io/wheelability_index/)** or **[open the explorer](https://gladcolor.github.io/wheelability_index/app/)**. There you can set your own weights, including one for traffic signals, and your own limits for slope and width. One map shows them all together: neighborhoods, then houses and then sidewalks as you zoom in. You can also see which streets and places a wheelchair user can reach, look at a sidewalk in Street View, and compare the sidewalks with OpenStreetMap.
+**[Read the report](https://gladcolor.github.io/wheelability_index/)** or **[open the explorer](https://gladcolor.github.io/wheelability_index/app/)**. There you can set your own weights, including one for traffic signals, and your own limits for slope and width. One map shows them all together: neighborhoods, then houses and then sidewalks as you zoom in. You can also see which streets and places a wheelchair user can reach, open the Street View photo the study measured at any sidewalk, and compare the sidewalks with OpenStreetMap.
 
 [![The explorer with custom weights. A triangle control sets the weights for sidewalks, buffers and stop signs, and the map recolors.](docs/img/weights.jpg)](https://gladcolor.github.io/wheelability_index/app/)
 
@@ -44,7 +44,7 @@ Neighborhoods are census block groups. A house is scored over the streets a resi
 | Path | Contents |
 |---|---|
 | `docs/` | The report page, served by GitHub Pages |
-| `docs/app/` | The explorer. It is a static page with no build step. House points are cut into map tiles by `scripts/house_tiles.py`. |
+| `docs/app/` | The explorer. It is a static page with no build step. House points are cut into map tiles by `scripts/house_tiles.py`, and the Street View photos behind the sidewalk measurements into small files by area by `scripts/sv_cells.py`. |
 | `docs/data/neighborhood_wmi.csv` | Index, component scores and facility totals for each neighborhood |
 | `docs/data/sensitivity.csv` | Neighborhood results under 12 sets of assumptions |
 | `scripts/compute_index.py` | Computes the index from the totals with any weights |

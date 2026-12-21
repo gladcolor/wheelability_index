@@ -3,7 +3,7 @@ import {SIGN,PICT} from '../assets/symbols.js';
 import {createNet,poly,part,meters,limitsOf,easeOf,STEEP} from './net.js';
 import {createTrip,dist} from './trip.js';
 import {createCompare,CMP} from './compare.js';
-import {glinks,gsv} from './links.js';
+import {glinks,gsv,gthumb} from './links.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],D='data/';
 const HOME={bounds:[[-81.345,33.743],[-80.596,34.269]],fitBoundsOptions:{padding:18}};
 const TRIP={min:20,kmh:2.5},LIM={slope:2.86,width:.9};
@@ -109,11 +109,13 @@ async function init(){
   // the area within reach is see-through as a whole: a 3D layer a few centimeters high is drawn once, so overlaps do not darken
   map.setLight({intensity:0});map.addSource('reach',{type:'geojson',data:fc([])});
   add({id:'reach',type:'fill-extrusion',source:'reach',paint:{'fill-extrusion-color':['match',['get','r'],0,REACH[0][0],1,REACH[1][0],2,REACH[2][0],REACH[3][0]],'fill-extrusion-height':['match',['get','r'],3,.1,0,.2,1,.3,.4],'fill-extrusion-opacity':RA,'fill-extrusion-vertical-gradient':false}});
-  map.addSource('sw',{type:'geojson',data:fc([])});
-  const cap={'line-cap':'round','line-join':'round'},lw=['interpolate',['linear'],['zoom'],13,1.6,17,5];
+  map.addSource('sw',{type:'geojson',data:fc([]),generateId:true});
+  const cap={'line-cap':'round','line-join':'round'},lw=['interpolate',['linear'],['zoom'],13,1.6,17,5],st=k=>['boolean',['feature-state',k],false];
+  add({id:'sw-hi',type:'line',source:'sw',layout:cap,paint:{'line-color':'#1F5FA8','line-width':['interpolate',['linear'],['zoom'],12,7,17,17],'line-opacity':['case',st('pick'),.85,st('hover'),.4,0]}});
   add({id:'sw-case',type:'line',source:'sw',minzoom:13,layout:cap,paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],13,3,17,8],'line-opacity':.9}});
   add({id:'sw-lv',type:'line',source:'sw',minzoom:13,layout:cap,paint:{'line-color':themeX('e'),'line-width':lw}});
   add({id:'sw-all',type:'line',source:'sw',layout:cap,paint:{'line-color':themeX(theme()),'line-width':wideX(theme())}});
+  add({id:'sw-hit',type:'line',source:'sw',minzoom:12,layout:cap,paint:{'line-color':'#000','line-opacity':0,'line-width':14}}); // a wider target for the pointer
   // houses come as tiles cut ahead of time, so the map loads only the ones in view
   map.addSource('ho',{type:'vector',tiles:[location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'')+D+'ho/{z}/{x}/{y}.pbf'],minzoom:7,maxzoom:13,bounds:[-81.333,33.793,-80.612,34.254]});
   add({id:'ho',type:'circle',source:'ho','source-layer':'houses',paint:{'circle-color':colorX(),'circle-radius':['interpolate',['linear'],['zoom'],9,.7,11.5,1.1,13,1.6,15,2.7,17,5,20,12],'circle-stroke-color':'#22303A','circle-stroke-width':['interpolate',['linear'],['zoom'],14.5,0,16,.6],'circle-opacity':.95}});
@@ -157,6 +159,24 @@ function bandFC(lines,h=24){const f=[],R=Math.PI/180;
   return fc(f)}
 // which way Street View should look: from the nearest street toward the point clicked
 const look=p=>{const o=net?.nearest(p);if(!o||o.d<2)return 0;const k=Math.cos(p[1]*Math.PI/180);return (Math.atan2((p[0]-o.p[0])*k,p[1]-o.p[1])*180/Math.PI+360)%360};
+// the Street View photo the study used nearest to a point, from small files cut by area (data/sv)
+let svIndex,photoTok=0;const svCells={},bearing=(a,b)=>(Math.atan2((b[0]-a[0])*Math.cos(b[1]*Math.PI/180),b[1]-a[1])*180/Math.PI+360)%360;
+async function nearPano(p){svIndex??=get('sv/index.json').then(a=>new Set(a));const have=await svIndex,e=.0006,ks=new Set();let best=null,bd=45;
+  for(const dx of [-e,0,e])for(const dy of [-e,0,e])ks.add(Math.floor((p[0]+dx+81.4)/.01)+'_'+Math.floor((p[1]+dy-33.7)/.01));
+  for(const k of ks){if(!have.has(k))continue;const c=await(svCells[k]??=get('sv/'+k+'.json'));
+    for(const [id,x,y,d] of c.p){const q=[x/1e6,y/1e6],m=meters(q,p);if(m<bd){bd=m;best={id,q,d:c.d[d],m}}}}
+  return best}
+async function photo(p){const tok=++photoTok;let b=null;try{b=await nearPano(p)}catch{}
+  const el=pin.getElement()?.querySelector('.svbox');if(tok!==photoTok||!el)return;
+  if(!b){el.innerHTML=gsv(p,look(p));return}
+  const [y,m]=(b.d||'').split('-').map(Number),when=y&&m?new Date(y,m-1).toLocaleString('en-US',{month:'long',year:'numeric'}):'';
+  el.innerHTML=gthumb(b.id,b.m<2?look(p):bearing(b.q,p),when);el.querySelector('img').onerror=()=>{el.innerHTML=gsv(p,look(p))}}
+// distance in screen pixels from a point to a rendered feature, and the nearest of several
+function dpx(f,o){const g=f.geometry,P=c=>map.project(c),seg=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.y-a.y)*dy)/L)):0;return Math.hypot(a.x+t*dx-o.x,a.y+t*dy-o.y)};
+  if(g.type==='Point'){const q=P(g.coordinates);return Math.hypot(q.x-o.x,q.y-o.y)}
+  let d=1e9;for(const l of g.type==='LineString'?[g.coordinates]:g.coordinates){let a=P(l[0]);for(let i=1;i<l.length;i++){const b=P(l[i]);d=Math.min(d,seg(a,b));a=b}}return d}
+const nearest=(fs,o)=>{let b=null,bd=1e9;for(const f of fs||[]){const d=dpx(f,o);if(d<bd){bd=d;b=f}}return b};
+const marked={};function hl(k,id){if(marked[k]!=null)map.setFeatureState({source:'sw',id:marked[k]},{[k]:false});marked[k]=id??null;if(id!=null)map.setFeatureState({source:'sw',id},{[k]:true})}
 const cell=c=>Math.floor(c[0]/.0006)+','+Math.floor(c[1]/.0006);
 function signImage(n){return new Promise(ok=>{const im=new Image(),s=102;im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');x.drawImage(im,0,0,s,s);map.addImage(n,x.getImageData(0,0,s,s),{pixelRatio:3});ok()};im.onerror=ok;im.src='data:image/svg+xml,'+encodeURIComponent(SIGN[n])})}
 function readHouses(b){const n=new DataView(b).getUint32(0,true);let o=4;const a=(T,k)=>{const r=new T(b.slice(o,o+k*T.BYTES_PER_ELEMENT));o+=k*T.BYTES_PER_ELEMENT;return r},u=()=>a(Uint16Array,n);
@@ -166,7 +186,7 @@ function readHouses(b){const n=new DataView(b).getUint32(0,true);let o=4;const a
 const focus=()=>S.tab==='trip'?!!trip?.T.from:S.tab==='score'&&!!S.sel&&S.sel.type!=='n';
 function view(){const v=(l,x)=>map.setLayoutProperty(l,'visibility',x?'visible':'none'),D=S.tab==='data',o=D?{border:S.show.border}:S.show,t=S.tab==='trip',s=!t&&S.level==='s',F=focus(),lines=s||t,k=theme();
   const A=S.level==='a';v('nb',!t&&(S.level==='n'||A)&&o.score);v('nb-line',o.border&&!F);v('ho',!t&&(S.level==='h'||A)&&o.score);
-  v('sw-all',lines&&!F&&o.sw);v('sw-case',!lines&&!F&&o.sw);v('sw-lv',!lines&&!F&&o.sw);
+  v('sw-all',lines&&!F&&o.sw);v('sw-hi',!D&&!F&&o.sw);v('sw-hit',!D&&!F&&o.sw);v('sw-case',!lines&&!F&&o.sw);v('sw-lv',!lines&&!F&&o.sw);
   v('hz',!F&&o.hz);v('stop',!F&&o.stop&&(!s||k==='e'));v('signal',!F&&o.signal&&(!s||k==='e'));v('rz',F);
   v('cmp',D);v('cmp-case',D);v('reach',F);for(const l of ['route','route-case','route-alt','places','places-name'])v(l,t);
   map.setFilter('rz',['in',['get','k'],['literal',[...(o.hz?['no','sweat','narrow']:[]),...(o.stop?['stop']:[]),...(o.signal?['signal']:[])]]]);
@@ -327,15 +347,17 @@ function bind(){
   for(const id of ['nb','ho']){map.on('mousemove',id,e=>{if(matchMedia('(hover:none)').matches||id==='nb'&&S.level==='a'&&map.getZoom()>=12.4||pin.isOpen())return;cur('pointer');const p=e.features[0].properties;tip.setLngLat(e.lngLat).setHTML(`Score ${total([p.a,p.b,p.c,p.d]).toFixed(0)}<small>${id==='nb'?nName(p.geoid):'Click for its travel area'}</small>`).addTo(map)});
     map.on('mouseleave',id,()=>{cur('');tip.remove()})}
   const note=f=>f.layer.id==='cmp'?compare.note(f.properties)+(f.properties.w!=null?swNote(f.properties).replace(/^[^<]+/,''):''):swNote(f.properties);
-  for(const id of ['sw-all','sw-lv','cmp']){map.on('mousemove',id,e=>{if(pin.isOpen())return;cur('pointer');tip.setLngLat(e.lngLat).setHTML(note(e.features[0])).addTo(map)});map.on('mouseleave',id,()=>{cur('');tip.remove()})}
+  for(const id of ['sw-hit','cmp']){map.on('mousemove',id,e=>{const f=nearest(e.features,e.point);if(id==='sw-hit')hl('hover',f.id);if(pin.isOpen())return;cur('pointer');tip.setLngLat(e.lngLat).setHTML(note(f)).addTo(map)});map.on('mouseleave',id,()=>{cur('');tip.remove();if(id==='sw-hit')hl('hover',null)})}
+  pin.on('close',()=>hl('pick',null));
   map.on('mouseenter','places',()=>cur('pointer'));map.on('mouseleave','places',()=>cur(''));
   map.on('click',e=>{const r=5,box=[[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]];
     if(S.tab==='trip'){tip.remove();const f=map.queryRenderedFeatures(box,{layers:['places']})[0];trip.click(f?f.geometry.coordinates:[e.lngLat.lng,e.lngLat.lat],f?.properties.n);return}
-    const p=[e.lngLat.lng,e.lngLat.lat],z=map.getZoom(),show=f=>{tip.remove();pin.setLngLat(e.lngLat).setHTML((f?note(f):S.tab==='data'?'No sidewalk in either map':'No sidewalk found here')+gsv(p,look(p))+glinks(p)).addTo(map)};
-    if(S.tab==='data'||S.level==='s')return show(map.queryRenderedFeatures(box,{layers:['cmp','sw-all']})[0]);
-    if(S.level==='a'){const h=z>=12.2&&S.show.score&&map.queryRenderedFeatures(box,{layers:['ho']})[0];
-      if(h){if(S.sel?.h===h.id-1)select(null);else after(['net','houses'],()=>goHouse(h.id-1),'Loading the street network');return}
-      const w=z>=13&&S.show.sw&&map.queryRenderedFeatures(box,{layers:['sw-lv']})[0];if(w)return show(w);
+    const p=[e.lngLat.lng,e.lngLat.lat],z=map.getZoom(),wide=[[e.point.x-8,e.point.y-8],[e.point.x+8,e.point.y+8]],show=f=>{if(f?.layer.id==='sw-hit')hl('pick',f.id);tip.remove();pin.setLngLat(e.lngLat).setHTML((f?note(f):S.tab==='data'?'No sidewalk in either map':'No sidewalk found here')+'<div class="svbox"></div>'+glinks(p)).addTo(map);photo(p)};
+    if(S.tab==='data'||S.level==='s')return show(nearest(map.queryRenderedFeatures(wide,{layers:S.tab==='data'?['cmp']:['sw-hit','sw-all']}),e.point));
+    if(S.level==='a'||S.level!=='s'&&z>=13){const hs=z>=12.2&&S.show.score?map.queryRenderedFeatures(wide,{layers:['ho']}):[],h=nearest(hs,e.point),hd=h?dpx(h,e.point):1e9,
+        ws=z>=13&&S.show.sw?map.queryRenderedFeatures(wide,{layers:['sw-hit']}):[],w=nearest(ws,e.point),wd=w?dpx(w,e.point):1e9,r=z<15?2.7:z<17?5:12;
+      if(h&&(hd<=r+3||hd<wd)){if(S.sel?.h===h.id-1)select(null);else after(['net','houses'],()=>goHouse(h.id-1),'Loading the street network');return}
+      if(w)return show(w);if(S.level==='h'){if(z>12.5)after(['net'],()=>select({type:'p',p}),'Loading the street network');return}
       const f=S.show.score&&map.queryRenderedFeatures(e.point,{layers:['nb']})[0];select(f?{type:'n',i:f.properties.i,p}:null);return}
     if(S.level==='n'){const f=S.show.score&&map.queryRenderedFeatures(e.point,{layers:['nb']})[0];select(f?{type:'n',i:f.properties.i,p}:null)}
     else{const f=S.show.score&&map.queryRenderedFeatures(box,{layers:['ho']})[0];
