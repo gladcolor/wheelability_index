@@ -46,12 +46,11 @@
     <div id="cmp"></div>
   </div>
 
-  <details id="more">
-    <summary>Your limits for slope, width and signals</summary>
+  <details id="more" open>
+    <summary>Your limits for slope and width</summary>
     <label><span>Steepest slope you can manage</span><output id="lsv"></output><input type="range" id="ls" min="0" step="1"></label>
     <label><span>Narrowest sidewalk you can use</span><output id="lwv"></output><input type="range" id="lw" min="0" step="1"></label>
-    <label data-for="score"><span>Weight for traffic signals</span><output id="lgv"></output><input type="range" id="lg4" min="0" max="50" step="5"></label>
-    <p class="hint">Sidewalks beyond your limits no longer count in the scores and are avoided on trips.<span data-for="score"> A signal weight takes an even share from the other three.</span></p>
+    <p class="hint">Sidewalks beyond your limits no longer count in the scores and are avoided on trips.</p>
     <button class="link" id="lim-reset" hidden>Back to the study settings</button>
   </details>
 
@@ -71,7 +70,7 @@
 
   <section class="block" data-for="score">
     <div class="seg" role="radiogroup" aria-label="Map level">
-      <button role="radio" aria-checked="true" data-level="n">Neighborhoods</button><button role="radio" aria-checked="false" data-level="h">Houses</button><button role="radio" aria-checked="false" data-level="s">Sidewalks</button>
+      <button role="radio" aria-checked="true" data-level="a">All</button><button role="radio" aria-checked="false" data-level="n">Neighborhoods</button><button role="radio" aria-checked="false" data-level="h">Houses</button><button role="radio" aria-checked="false" data-level="s">Sidewalks</button>
     </div>
     <div class="themes" id="themes" role="group" aria-label="Color sidewalks by" hidden><button data-t="e">Overall</button><button data-t="s">Slope</button><button data-t="w">Width</button><button data-t="b">Buffer</button></div>
     <div id="hist"></div>
@@ -96,7 +95,7 @@
 <details id="legend" open><summary>Legend</summary><div id="lg"></div></details>
 <main id="map" aria-label="Map"></main>
 <section id="card" hidden aria-live="polite" aria-label="Selected place"></section>
-<div id="load" role="status">Loading 145,056 houses</div>
+<div id="load" role="status">Loading the map</div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script type="module" src="app.js"></script>
 </body>

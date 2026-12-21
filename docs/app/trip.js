@@ -19,7 +19,7 @@ const CATS=[
 const ROUTE=['#266A3E','#E08600','#B5179E','#51616C'];
 const MODE=[['walk','Good sidewalks only','Within your limits the whole way'],['best','Avoid what I can','Prefers good sidewalks, never too steep'],['any','Shortest way','Ignores slope, width and missing sidewalks']];
 
-export function createTrip({map,net,S,REACH,onChange}){
+export function createTrip({map,net,S,REACH,bandFC,onChange}){
   const T={from:null,to:null,toName:'',mode:'best',cat:'all',pick:'from'};let R=null,route=null,alt=null,places=[],raf=0,pos=0,rider=null,shown=0;
   const src=(id,f)=>map.getSource(id).setData({type:'FeatureCollection',features:f});
   $('#modes').innerHTML=MODE.map(([k,a,b])=>`<label><input type="radio" name="mode" value="${k}"><span>${a}<small>${b}</small></span></label>`).join('');
@@ -53,7 +53,7 @@ export function createTrip({map,net,S,REACH,onChange}){
   // ---------- drawing
   function draw(){const on=S.tab==='trip';
     src('sel',on?[...(T.from?[pt(T.from,'house')]:[]),...(T.to?[pt(T.to,'dest')]:[])]:[]);
-    if(on){src('reach',R&&T.from&&!T.to?R.lines.map((q,r)=>({type:'Feature',properties:{r},geometry:{type:'MultiLineString',coordinates:q.filter(l=>l.length>1)}})).filter(f=>f.geometry.coordinates.length):[]);
+    if(on){map.getSource('reach').setData(R&&T.from&&!T.to?bandFC(R.lines):{type:'FeatureCollection',features:[]});
       if(T.to)src('places',[])}
     const line=(x,k)=>x?x.segs.filter(s=>s.c.length>1).map(s=>({type:'Feature',properties:{k,r:s.state<2?0:s.state-1},geometry:{type:'LineString',coordinates:s.c}})):[];
     src('route',on&&T.to?[...line(alt,1),...line(route,0)]:[]);

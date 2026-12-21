@@ -1,7 +1,7 @@
 :root{
   --asphalt:#22303A; --asphalt-2:#51616C; --kerb:#C9D1D6; --concrete:#EDF0F1; --paint:#FFFFFF;
-  --sign:#1F5FA8; --sign-deep:#0A2C5E; --dome:#F2B500; --stop:#C62828; --hard:#F59A00; --no:#B5179E;
-  --c-sidewalk:#266A3E; --c-buffer:#74C476; --c-stop:#C62828;
+  --sign:#1F5FA8; --sign-deep:#0A2C5E; --dome:#F2B500; --stop:#D8736B; --hard:#F59A00; --no:#B5179E;
+  --c-sidewalk:#266A3E; --c-buffer:#74C476; --c-stop:#D8736B;
 }
 *{box-sizing:border-box}
 html{font-family:"Overpass",system-ui,sans-serif;color:var(--asphalt);background:var(--concrete);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
