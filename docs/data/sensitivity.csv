@@ -1,0 +1,13 @@
+scenario,mean_wmi,median_wmi,max_wmi,rank_correlation_with_baseline,share_of_top_fifth_kept,share_of_bottom_fifth_kept
+"Baseline: 20th percentile width, at least 0.9 m, slope at most 2.86 degrees",16.122,14.281,56.355,1.0,1.0,1.0
+Width estimate: 30th percentile,18.087,15.792,60.787,0.992,0.878,1.0
+Width estimate: median,19.36,16.738,64.565,0.984,0.816,0.98
+Minimum width 1.2 m,11.203,9.979,35.153,0.96,0.857,0.898
+Minimum width 1.2 m with median width,17.083,15.151,59.564,0.989,0.939,0.98
+"Streets only in the denominator (no motorways, tracks or paths)",16.911,14.815,57.518,0.985,0.939,0.918
+Maximum slope 4.76 degrees,17.351,14.84,58.711,0.997,0.918,0.98
+Buffer present when detected in more than 30% of samples,16.361,14.387,56.762,1.0,0.98,1.0
+Equal weights,14.868,12.992,54.138,0.993,0.898,0.98
+Sidewalks only,16.105,12.998,62.481,0.949,0.918,0.816
+Weights 30/20/50 (sidewalks/buffers/stop signs),17.64,16.025,57.583,0.976,0.857,0.918
+Weights 60/0/40 (sidewalks/buffers/stop signs),19.141,17.626,60.601,0.996,0.959,0.98
