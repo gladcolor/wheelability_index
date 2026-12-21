@@ -1,6 +1,6 @@
 # Wheelchair Mobility Index from street view imagery
 
-Street view images hold enough detail to measure sidewalks and to find the signs and signals that make crossing safer. This project turns those measurements into a wheelchair mobility index (WMI) for 245 neighborhoods and 146,026 houses in Richland County, South Carolina.
+Street view images hold enough detail to measure sidewalks and to find the signs and signals that make crossing safer. This project turns those measurements into a wheelchair mobility index (WMI) for 245 neighborhoods and 145,056 houses in Richland County, South Carolina.
 
 **[Read the report](https://gladcolor.github.io/wheelability_index/)** or **[open the explorer](https://gladcolor.github.io/wheelability_index/app/)**, where you can set your own weights.
 

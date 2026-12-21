@@ -151,7 +151,7 @@ function card(){const c=$('#card'),z=S.sel;let s,facts,head,sub;
     head=(z.h!=null?'House':'Point')+(t?.street?` near ${t.street}`:'');sub='of 100<br>'+(pub?'Score for this house in the study':'Live estimate');
     $('#tm').textContent=S.trip.min+' min';$('#ts').textContent=S.trip.kmh.toFixed(1)+' km/h';
     facts=t?`${(t.R/1000).toFixed(1)} km of streets within reach, up to ${(S.trip.min/60*S.trip.kmh).toFixed(2)} km from the door, with ${t.t} stop signs and ${t.g} signals at ${t.I} intersections.`:'No street was found nearby.';
-    c.querySelector('.note').textContent=pub?'The yellow streets are what a wheelchair user could reach. Change time or speed to see a live estimate.':'Live estimates add up facilities along reachable streets. At the default trip they differ from the study scores by about 2 points on average.'}
+    c.querySelector('.note').textContent=pub?'The yellow streets are what a wheelchair user could reach. Change time or speed to see a live estimate.':'Live estimates add up facilities along reachable streets. At the default trip they differ from the study scores by less than 1 point on average.'}
   c.querySelector('h2').textContent=head;c.querySelector('.big span').innerHTML=sub;c.querySelector('.facts').textContent=facts;
   if(!s){c.querySelector('.big b').textContent='n/a';return}
   const q=s.map(v=>v??0),pts=q.map((v,i)=>v*S.w[i]);c.querySelector('.big b').textContent=(pts[0]+pts[1]+pts[2]).toFixed(0);
