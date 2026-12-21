@@ -44,7 +44,7 @@ Neighborhoods are census block groups. A house is scored over the streets a resi
 | Path | Contents |
 |---|---|
 | `docs/` | The report page, served by GitHub Pages |
-| `docs/app/` | The explorer. It is a static page with no build step. House points are cut into map tiles by `scripts/house_tiles.py`, and the Street View photos behind the sidewalk measurements into small files by area by `scripts/sv_cells.py`. |
+| `docs/app/` | The explorer. It is a static page with no build step. House points are cut into map tiles by `scripts/house_tiles.py`, and the Street View photos behind the sidewalk measurements into small files by area by `scripts/sv_cells.py`. Before each deploy, `python scripts/stamp.py docs` tags the script and style links with one version, so a reload never mixes old and new files. |
 | `docs/data/neighborhood_wmi.csv` | Index, component scores and facility totals for each neighborhood |
 | `docs/data/sensitivity.csv` | Neighborhood results under 12 sets of assumptions |
 | `scripts/compute_index.py` | Computes the index from the totals with any weights |
