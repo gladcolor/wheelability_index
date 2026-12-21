@@ -61,7 +61,7 @@ body{display:grid;grid-template-columns:384px 1fr;background:#fff}
 #panel footer{display:flex;justify-content:space-between;align-items:baseline;margin-top:1.1rem;padding-top:.8rem;border-top:1px solid var(--kerb);font-size:.9rem}
 #map{position:relative;min-height:0}
 .maplibregl-map{font:inherit}
-#card{position:fixed;right:1rem;top:1rem;width:min(352px,calc(100vw - 2rem));max-height:calc(100vh - 3.4rem);overflow:auto;background:#fff;border-radius:6px;padding:1.1rem 1.2rem 1rem;box-shadow:0 1px 0 var(--kerb),0 10px 30px rgba(34,48,58,.22)}
+#card{position:fixed;z-index:4;right:1rem;top:1rem;width:min(352px,calc(100vw - 2rem));max-height:calc(100vh - 3.4rem);overflow:auto;background:#fff;border-radius:6px;padding:1.1rem 1.2rem 1rem;box-shadow:0 1px 0 var(--kerb),0 10px 30px rgba(34,48,58,.22)}
 #card .top{display:flex;align-items:flex-start;gap:.7rem}
 #card h2{flex:1;font-size:1.08rem;letter-spacing:0;padding-top:.2rem}
 #card .x{flex:none;display:inline-flex;align-items:center;gap:.3rem;padding:.32rem .65rem .24rem;border:1px solid var(--kerb);border-radius:999px;background:#fff;font-size:.82rem;font-weight:700;line-height:1.2;cursor:pointer}

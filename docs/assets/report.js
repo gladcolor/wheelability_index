@@ -1,4 +1,4 @@
-import {createMixer,DEFAULT,RAMP,EASY,HARD,classOf,score} from './mixer.js?v=38b86a5a';
+import {createMixer,DEFAULT,RAMP,EASY,HARD,classOf,score} from './mixer.js?v=4ef0e33d';
 const $=s=>document.querySelector(s);
 const [nb,rep]=await Promise.all([fetch('app/data/neighborhoods.geojson').then(r=>r.json()),fetch('assets/report.json').then(r=>r.json())]);
 
