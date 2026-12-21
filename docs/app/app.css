@@ -1,15 +1,15 @@
 html,body{height:100%;overflow:hidden}
 body{display:grid;grid-template-columns:384px 1fr;background:#fff}
 #panel{overflow-y:auto;padding:1.25rem 1.35rem 1rem;background:#fff;border-right:1px solid var(--kerb);scrollbar-width:thin}
-#panel h1{font-size:1.72rem;font-weight:900}
+#panel h1{font-size:1.5rem;font-weight:900;line-height:1.15}
 #panel header p{margin:.4rem 0 .5rem;font-size:.95rem;line-height:1.42;color:var(--asphalt-2)}
 #panel h2{font-size:1rem;font-weight:700;letter-spacing:0}
-#mixer{--mx:286px}
+#mixer{--mx:236px}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;margin:-1.25rem -1.35rem 1.05rem;background:var(--concrete);border-bottom:1px solid var(--kerb)}
 .tabs button{border:0;background:none;padding:.8rem 0 .66rem;font-weight:700;font-size:.92rem;color:var(--asphalt-2);cursor:pointer;border-bottom:4px solid transparent}
 .tabs button[aria-selected=true]{background:#fff;color:var(--asphalt);border-bottom-color:var(--dome)}
 .domekey{font-size:.84rem;line-height:1.38;color:var(--asphalt-2);margin:.65rem 0 .7rem}
-.presets{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.85rem}
 .presets button{padding:.42rem .5rem .34rem;border:1px solid var(--kerb);border-radius:4px;background:#fff;font-size:.88rem;font-weight:600;cursor:pointer}
 .presets button:hover{border-color:var(--asphalt)}
 .presets button[aria-pressed=true]{background:#FFF3CC;border-color:var(--dome)}
@@ -26,9 +26,11 @@ body{display:grid;grid-template-columns:384px 1fr;background:#fff}
 #hist svg{display:block;width:100%;overflow:visible}
 #hist text{font-size:11.5px;fill:var(--asphalt-2);font-variant-numeric:tabular-nums}
 #hist .cnt{fill:var(--asphalt);font-weight:600}
-.min{display:block;font-size:.9rem;margin-top:.55rem}
+.min{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:center;font-size:.9rem;margin-top:.5rem}.min span{white-space:nowrap}
 .min output{font-weight:700;font-variant-numeric:tabular-nums}
 .min input{display:block;width:100%;accent-color:var(--sign);height:24px;margin:0}
+/* what the map shows: first thing in the score tab */
+#levels{margin:0 0 1.1rem;padding-bottom:.9rem;border-bottom:1px solid var(--kerb)}
 .rowhead{display:flex;justify-content:space-between;align-items:baseline}
 .link{border:0;background:none;color:var(--sign);text-decoration:underline;text-underline-offset:.18em;cursor:pointer;padding:.2rem 0;font-size:.88rem}
 #rank{list-style:none;margin:.5rem 0 .3rem;padding:0}

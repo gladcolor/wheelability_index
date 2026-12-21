@@ -1,7 +1,7 @@
 // Plan a trip: where a wheelchair user can go from a point, the route, and a simulated ride.
-import {SIGN} from '../assets/symbols.js?v=279dec29';
-import {meters} from './net.js?v=279dec29';
-import {gdir,glinks} from './links.js?v=279dec29';
+import {SIGN} from '../assets/symbols.js?v=38b86a5a';
+import {meters} from './net.js?v=38b86a5a';
+import {gdir,glinks} from './links.js?v=38b86a5a';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 export const dist=m=>m<995?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1)+' km';

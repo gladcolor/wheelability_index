@@ -1,5 +1,5 @@
 // Compare maps: sidewalks of the study against OpenStreetMap.
-import {poly,part} from './net.js?v=279dec29';
+import {poly,part} from './net.js?v=38b86a5a';
 const $=s=>document.querySelector(s),km=v=>Math.round(v).toLocaleString('en-US');
 export const CMP=[['Both maps','#31A354'],['Only this study','#1F5FA8'],['Only OpenStreetMap','#FFAA00']];
 const LOOK=[['Downtown Columbia',[-81.033,34.004],14.6],['Mapped only here',[-80.905,34.12],13.6],['University campus',[-81.027,33.993],15.4]];

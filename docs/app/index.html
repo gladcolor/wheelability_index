@@ -9,23 +9,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-<link href="../assets/base.css?v=279dec29" rel="stylesheet">
-<link href="app.css?v=279dec29" rel="stylesheet">
+<link href="../assets/base.css?v=38b86a5a" rel="stylesheet">
+<link href="app.css?v=38b86a5a" rel="stylesheet">
 </head>
 <body>
 <aside id="panel" aria-label="Settings">
   <div class="tabs" role="tablist"><button role="tab" data-tab="score" aria-selected="true">Score places</button><button role="tab" data-tab="trip" aria-selected="false">Plan a trip</button><button role="tab" data-tab="data" aria-selected="false">Compare maps</button></div>
 
+  <section id="levels" data-for="score" aria-label="What the map shows">
+    <div class="seg" role="radiogroup" aria-label="Map level">
+      <button role="radio" aria-checked="true" data-level="a">All</button><button role="radio" aria-checked="false" data-level="n">Neighborhoods</button><button role="radio" aria-checked="false" data-level="h">Houses</button><button role="radio" aria-checked="false" data-level="s">Sidewalks</button>
+    </div>
+    <div class="themes" id="themes" role="group" aria-label="Color sidewalks by" hidden><button data-t="e">Overall</button><button data-t="s">Slope</button><button data-t="w">Width</button><button data-t="b">Buffer</button></div>
+    <div id="hist"></div>
+    <label class="min" id="minbox"><span>Hide places scoring below <output id="minv">0</output></span><input id="min" type="range" min="0" max="50" value="0" step="1"></label>
+  </section>
   <div data-for="score">
     <header>
       <h1>Set what matters to you</h1>
       <p>Drag the blue dot toward what you need most. Every score on the map updates.</p>
     </header>
     <section id="mixer" aria-label="Weights"></section>
-    <p class="domekey" id="agree" aria-live="polite"></p>
     <div class="presets" role="group" aria-label="Weight presets">
       <button data-w="50,20,30">Study default</button><button data-w="34,33,33">Equal</button><button data-w="70,20,10">Sidewalks first</button><button data-w="25,15,60">Crossings first</button>
     </div>
+    <p class="domekey" id="agree" aria-live="polite"></p>
   </div>
 
   <div data-for="trip" hidden>
@@ -69,14 +77,6 @@
     <p class="hint">This is a simulation from the sidewalk data of the study, not live directions. Curb ramps, road works and unmapped barriers are not included.</p>
   </div>
 
-  <section class="block" data-for="score">
-    <div class="seg" role="radiogroup" aria-label="Map level">
-      <button role="radio" aria-checked="true" data-level="a">All</button><button role="radio" aria-checked="false" data-level="n">Neighborhoods</button><button role="radio" aria-checked="false" data-level="h">Houses</button><button role="radio" aria-checked="false" data-level="s">Sidewalks</button>
-    </div>
-    <div class="themes" id="themes" role="group" aria-label="Color sidewalks by" hidden><button data-t="e">Overall</button><button data-t="s">Slope</button><button data-t="w">Width</button><button data-t="b">Buffer</button></div>
-    <div id="hist"></div>
-    <label class="min" id="minbox"><span>Hide places scoring below <output id="minv">0</output></span><input id="min" type="range" min="0" max="50" value="0" step="1"></label>
-  </section>
 
   <section class="block" id="rankbox" data-for="score">
     <div class="rowhead"><h2>Neighborhood ranking</h2><button id="flip" class="link">Show lowest</button></div>
@@ -97,6 +97,6 @@
 <section id="card" hidden aria-live="polite" aria-label="Selected place"></section>
 <div id="load" role="status">Loading the map</div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script type="module" src="app.js?v=279dec29"></script>
+<script type="module" src="app.js?v=38b86a5a"></script>
 </body>
 </html>
