@@ -22,6 +22,10 @@ const REACH=[['#52B46B','Easy or passable',[]],['#F59A00','Hard',['sweat','narro
 const MINS=[5,10,15,20,30,45];
 const LAYERS=[['score','Scores'],['border','Neighborhood borders'],['sw','Sidewalks'],['hz','Steep, narrow and buffer signs'],['stop','Stop signs'],['signal','Traffic signals'],['label','Street and place names']];
 const BASES=[['light','Light'],['sat','Aerial photo'],['topo','Terrain']];
+const QUIET={n:['sw','hz'],h:['sw','hz']},touched=new Set(); // sidewalk layers start off in these views; a choice in Layers sticks
+const byDefault=(l,k)=>!(QUIET[l]||[]).includes(k);
+// the layers in effect: on the trip tab sidewalks show unless they were switched off by hand
+const shown=()=>S.tab==='trip'?{...S.show,...Object.fromEntries(['sw','hz'].map(k=>[k,touched.has(k)?S.show[k]:true]))}:S.show;
 
 const S={tab:'score',w:[...DEFAULT],sig:0,limits:{...LIM},level:'a',theme:'e',min:0,low:false,sel:null,trip:{...TRIP},avoid:false,base:'light',show:Object.fromEntries(LAYERS.map(l=>[l[0],true])),sw:null};
 const custom=()=>S.limits.slope!==LIM.slope||S.limits.width!==LIM.width;
@@ -33,7 +37,8 @@ const hash=new URLSearchParams(location.hash.slice(1)),nums=k=>(hash.get(k)||'')
  if(['a','n','h','s'].includes(hash.get('l')))S.level=hash.get('l');if(THEMES[hash.get('by')])S.theme=hash.get('by');if(['trip','data'].includes(hash.get('m')))S.tab=hash.get('m');
  S.avoid=hash.get('flat')==='1';if(+hash.get('min')>0)S.min=Math.min(50,+hash.get('min'));if(+hash.get('sig')>0)S.sig=Math.min(50,+hash.get('sig'));
  const l=nums('lim');if(SLOPES.includes(l[0])&&WIDTHS.includes(l[1]))S.limits={slope:l[0],width:l[1]};
- if(BASES.some(b=>b[0]===hash.get('bm')))S.base=hash.get('bm');for(const k of (hash.get('off')||'').split(','))if(k in S.show)S.show[k]=false;
+ if(BASES.some(b=>b[0]===hash.get('bm')))S.base=hash.get('bm');for(const k in S.show)S.show[k]=byDefault(S.level,k);
+ for(const [q,v] of [['off',false],['on',true]])for(const k of (hash.get(q)||'').split(','))if(k in S.show){S.show[k]=v;touched.add(k)}
  const t=nums('t');if(t[0]>=5&&t[0]<=60&&t[1]>=1.5&&t[1]<=7)S.trip={min:t[0],kmh:t[1]}}
 const at=nums('at'),start=at.length===3&&at.every(Number.isFinite)?{center:[at[1],at[2]],zoom:at[0]}:HOME;
 let ready=false;
@@ -42,7 +47,7 @@ function saveHash(){if(!ready)return;const c=map.getCenter(),p=[],ll=q=>q.map(v=
   p.push(`at=${map.getZoom().toFixed(2)},${c.lng.toFixed(4)},${c.lat.toFixed(4)}`);
   if(S.tab==='score'){if(S.level==='s')p.push('by='+S.theme);if(S.min)p.push('min='+S.min);if(S.sel?.type==='n')p.push('s=n'+S.sel.i);if(S.sel?.type==='h')p.push('s=h'+S.sel.h);if(S.avoid&&S.sel)p.push('flat=1')}
   if(S.sig)p.push('sig='+S.sig);if(custom())p.push(`lim=${S.limits.slope},${S.limits.width}`);if(S.trip.min!==TRIP.min||S.trip.kmh!==TRIP.kmh)p.push(`t=${S.trip.min},${S.trip.kmh}`);
-  if(S.base!=='light')p.push('bm='+S.base);const off=LAYERS.filter(l=>!S.show[l[0]]).map(l=>l[0]);if(off.length)p.push('off='+off);
+  if(S.base!=='light')p.push('bm='+S.base);const off=LAYERS.filter(l=>!S.show[l[0]]&&byDefault(S.level,l[0])).map(l=>l[0]),on=LAYERS.filter(l=>S.show[l[0]]&&!byDefault(S.level,l[0])).map(l=>l[0]);if(off.length)p.push('off='+off);if(on.length)p.push('on='+on);
   history.replaceState(null,'','#'+p.join('&'))}
 
 // ---------- map
@@ -161,20 +166,29 @@ function bandFC(lines,h=24){const f=[],R=Math.PI/180;
 const look=p=>{const o=net?.nearest(p);if(!o||o.d<2)return 0;const k=Math.cos(p[1]*Math.PI/180);return (Math.atan2((p[0]-o.p[0])*k,p[1]-o.p[1])*180/Math.PI+360)%360};
 // the Street View photo the study used nearest to a point, from small files cut by area (data/sv)
 let svIndex,photoTok=0;const svCells={},bearing=(a,b)=>(Math.atan2((b[0]-a[0])*Math.cos(b[1]*Math.PI/180),b[1]-a[1])*180/Math.PI+360)%360;
-async function nearPano(p){svIndex??=get('sv/index.json').then(a=>new Set(a));const have=await svIndex,e=.0006,ks=new Set();let best=null,bd=45;
+async function nearPanos(p){svIndex??=get('sv/index.json').then(a=>new Set(a));const have=await svIndex,e=.0006,ks=new Set(),out=[];
   for(const dx of [-e,0,e])for(const dy of [-e,0,e])ks.add(Math.floor((p[0]+dx+81.4)/.01)+'_'+Math.floor((p[1]+dy-33.7)/.01));
   for(const k of ks){if(!have.has(k))continue;const c=await(svCells[k]??=get('sv/'+k+'.json'));
-    for(const [id,x,y,d] of c.p){const q=[x/1e6,y/1e6],m=meters(q,p);if(m<bd){bd=m;best={id,q,d:c.d[d],m}}}}
-  return best}
-async function photo(p){const tok=++photoTok;let b=null;try{b=await nearPano(p)}catch{}
-  const el=pin.getElement()?.querySelector('.svbox');if(tok!==photoTok||!el)return;
-  if(!b){el.innerHTML=gsv(p,look(p));return}
-  const [y,m]=(b.d||'').split('-').map(Number),when=y&&m?new Date(y,m-1).toLocaleString('en-US',{month:'long',year:'numeric'}):'';
-  el.innerHTML=gthumb(b.id,b.m<2?look(p):bearing(b.q,p),when);el.querySelector('img').onerror=()=>{el.innerHTML=gsv(p,look(p))}}
+    for(const [id,x,y,d] of c.p){const q=[x/1e6,y/1e6],m=meters(q,p);if(m<45)out.push({id,q,d:c.d[d],m})}}
+  return out.sort((a,b)=>a.m-b.m).slice(0,8)}
+// Google returns a black picture for some older photos; a tiny copy tells them apart
+const lit=src=>new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>ok(false);im.onload=()=>{try{const c=document.createElement('canvas');c.width=24;c.height=12;const g=c.getContext('2d');g.drawImage(im,0,0,24,12);const a=g.getImageData(0,0,24,12).data;let s=0;for(let i=0;i<a.length;i+=4)s+=a[i]+a[i+1]+a[i+2];ok(s/(a.length/4*3)>12)}catch{ok(true)}};im.src=src});
+async function photo(p){const tok=++photoTok;let bs=[];try{bs=await nearPanos(p)}catch{}
+  const box=()=>tok===photoTok&&pin.getElement()?.querySelector('.svbox');
+  for(const b of bs){if(!box())return;
+    // look at the sidewalk: toward it, and down by the angle from a camera about 2.5 m up
+    const yaw=b.m<2?look(p):bearing(b.q,p),pitch=Math.min(35,Math.max(6,Math.atan2(2.5,Math.max(b.m,1))*180/Math.PI)),[y,m]=(b.d||'').split('-').map(Number),
+      when=y&&m?new Date(y,m-1).toLocaleString('en-US',{month:'long',year:'numeric'}):'',html=gthumb(b.id,yaw,pitch,when),src=/src="([^"]+)"/.exec(html)[1].replace(/&amp;/g,'&');
+    if(await lit(src)){const el=box();if(el)el.innerHTML=html;return}}
+  const el=box();if(el)el.innerHTML=gsv(p,look(p))}
 // distance in screen pixels from a point to a rendered feature, and the nearest of several
 function dpx(f,o){const g=f.geometry,P=c=>map.project(c),seg=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.y-a.y)*dy)/L)):0;return Math.hypot(a.x+t*dx-o.x,a.y+t*dy-o.y)};
   if(g.type==='Point'){const q=P(g.coordinates);return Math.hypot(q.x-o.x,q.y-o.y)}
   let d=1e9;for(const l of g.type==='LineString'?[g.coordinates]:g.coordinates){let a=P(l[0]);for(let i=1;i<l.length;i++){const b=P(l[i]);d=Math.min(d,seg(a,b));a=b}}return d}
+// the point on a rendered line closest to a screen point, as [lng, lat]
+function snap(f,o){const g=f.geometry,P=c=>map.project(c);let best=null,bd=1e9;
+  for(const l of g.type==='LineString'?[g.coordinates]:g.coordinates){let a=P(l[0]);for(let i=1;i<l.length;i++){const b=P(l[i]),dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((o.x-a.x)*dx+(o.y-a.y)*dy)/L)):0,x=a.x+t*dx,y=a.y+t*dy,d=Math.hypot(x-o.x,y-o.y);if(d<bd){bd=d;best=[x,y]}a=b}}
+  const q=best&&map.unproject(best);return q?[q.lng,q.lat]:[map.unproject(o).lng,map.unproject(o).lat]}
 const nearest=(fs,o)=>{let b=null,bd=1e9;for(const f of fs||[]){const d=dpx(f,o);if(d<bd){bd=d;b=f}}return b};
 const marked={};function hl(k,id){if(marked[k]!=null)map.setFeatureState({source:'sw',id:marked[k]},{[k]:false});marked[k]=id??null;if(id!=null)map.setFeatureState({source:'sw',id},{[k]:true})}
 const cell=c=>Math.floor(c[0]/.0006)+','+Math.floor(c[1]/.0006);
@@ -184,7 +198,7 @@ function readHouses(b){const n=new DataView(b).getUint32(0,true);let o=4;const a
 
 // ---------- what is visible, from the tab, the level, the selection and the layer switches
 const focus=()=>S.tab==='trip'?!!trip?.T.from:S.tab==='score'&&!!S.sel&&S.sel.type!=='n';
-function view(){const v=(l,x)=>map.setLayoutProperty(l,'visibility',x?'visible':'none'),D=S.tab==='data',o=D?{border:S.show.border}:S.show,t=S.tab==='trip',s=!t&&S.level==='s',F=focus(),lines=s||t,k=theme();
+function view(){const v=(l,x)=>map.setLayoutProperty(l,'visibility',x?'visible':'none'),D=S.tab==='data',o=D?{border:S.show.border}:shown(),t=S.tab==='trip',s=!t&&S.level==='s',F=focus(),lines=s||t,k=theme();
   const A=S.level==='a';v('nb',!t&&(S.level==='n'||A)&&o.score);v('nb-line',o.border&&!F);v('ho',!t&&(S.level==='h'||A)&&o.score);
   v('sw-all',lines&&!F&&o.sw);v('sw-hi',!D&&!F&&o.sw);v('sw-hit',!D&&!F&&o.sw);v('sw-case',!lines&&!F&&o.sw);v('sw-lv',!lines&&!F&&o.sw);
   v('hz',!F&&o.hz);v('stop',!F&&o.stop&&(!s||k==='e'));v('signal',!F&&o.signal&&(!s||k==='e'));v('rz',F);
@@ -207,7 +221,7 @@ function signsNear(){ // signs only on the streets in reach, or only along the r
   for(const p of ctl.pts)if(nodes.has(p.n))f.push(pt(p.geometry.coordinates,p.properties));
   map.getSource('rz').setData(fc(f))}
 
-function legend(){const z=map.getZoom(),o=S.show,t=S.tab==='trip',s=!t&&S.level==='s',F=focus(),k=theme(),T=THEMES[k],lim=S.limits;let h='';
+function legend(){const z=map.getZoom(),o=shown(),t=S.tab==='trip',s=!t&&S.level==='s',F=focus(),k=theme(),T=THEMES[k],lim=S.limits;let h='';
   const signs=a=>a.map(x=>SIGN[x]).join(''),row=(i,a,b,g=[])=>`<li>${i}<span>${a}${g.length?`<em>${signs(g)}</em>`:''}${b?`<small>${b}</small>`:''}</span></li>`,sw=(c,y=5)=>`<i style="height:${y}px;margin-top:calc(.62em - ${y/2}px);background:${c}"></i>`,box=c=>`<i style="height:14px;margin-top:calc(.62em - 7px);background:${soft(c)}"></i>`;
   if(S.tab==='data'){const h=`<h3>Sidewalks mapped by</h3><ul>${CMP.map(([n,c])=>row(sw(c,6),n)).join('')}</ul>`,e=$('#lg');if(e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}return}
   const lines=!F&&o.sw&&(s||t||z>=13),near=z>=(s||t?13:14),hill=Math.max(4.76,lim.slope);
@@ -312,7 +326,7 @@ function setTab(t,first){if(t==='trip'&&!trip)return after(['net'],()=>setTab(t,
   if(t!=='score'&&S.sel){S.sel=null;build()}if(t!=='trip')trip?.hide();if(t!=='score')for(const q of ['reach','route','places','sel'])map.getSource(q).setData(fc([]));$('#more').hidden=t==='data';tip?.remove();pin?.remove();
   if(t==='trip'){trip.draw();if(trip.T.from)trip.reach()}else if(t==='data')compare.open();else{for(const q of ['reach','route','places','sel'])map.getSource(q).setData(fc([]));apply();setLevel(S.level)}
   $('#panel').scrollTop=0;view();if(!first)saveHash()}
-function setLevel(l){S.level=l;$$('.seg button').forEach(b=>{const on=b.dataset.level===l;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+function setLevel(l){S.level=l;for(const k in S.show)if(!touched.has(k))S.show[k]=byDefault(l,k);$$('#lays input').forEach(i=>i.checked=S.show[i.dataset.k]);$$('.seg button').forEach(b=>{const on=b.dataset.level===l;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
   $('#themes').hidden=l!=='s';$('#minbox').hidden=l==='s';$('#lim-note').hidden=!custom()||!['h','a'].includes(l);hist();if(S.sel&&(l==='s'||l!=='a'&&(S.sel.type==='n')!==(l==='n')))select(null);view();saveHash()}
 function setTheme(t){S.theme=t;$$('#themes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));if(S.level==='s'){hist();view();saveHash()}}
 let tip,pin; // hover note, and the note that stays after a click
@@ -336,7 +350,7 @@ function bind(){
   // layers
   $('#bases').innerHTML=BASES.map(([k,n])=>`<button data-b="${k}">${n}</button>`).join('');$$('#bases button').forEach(x=>x.onclick=()=>{setBase(x.dataset.b);view();saveHash()});
   $('#lays').innerHTML=LAYERS.map(([k,n])=>`<label class="chk"><input type="checkbox" data-k="${k}"${S.show[k]?' checked':''}>${n}</label>`).join('');
-  $('#lays').onchange=e=>{S.show[e.target.dataset.k]=e.target.checked;names();view();saveHash()};
+  $('#lays').onchange=e=>{S.show[e.target.dataset.k]=e.target.checked;touched.add(e.target.dataset.k);names();view();saveHash()};
   $('#csv').onclick=()=>{const rows=['geoid,name,wmi_custom,wmi_study_default,sidewalk_score,buffer_score,stop_sign_score,signal_share,weight_sidewalk,weight_buffer,weight_stop_sign,weight_signal,max_slope_deg,min_width_m'],g=1-S.sig/100;nb.features.forEach((f,i)=>rows.push([f.properties.geoid,`"${nName(f.properties.geoid)}"`,total(NS[i]).toFixed(2),f.properties.wmi,...NS[i].map(x=>+x.toFixed(4)),...S.w.map(x=>+(x*g).toFixed(1)),S.sig,S.limits.slope,S.limits.width].join(',')));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download=`wmi_weights_${S.w.join('-')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
   $('#share').onclick=async()=>{saveHash();try{await navigator.clipboard.writeText(location.href);$('#share').textContent='Link copied'}catch{$('#share').textContent='Copy the address bar'}setTimeout(()=>$('#share').textContent='Copy link to this view',2200)};
@@ -352,7 +366,7 @@ function bind(){
   map.on('mouseenter','places',()=>cur('pointer'));map.on('mouseleave','places',()=>cur(''));
   map.on('click',e=>{const r=5,box=[[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]];
     if(S.tab==='trip'){tip.remove();const f=map.queryRenderedFeatures(box,{layers:['places']})[0];trip.click(f?f.geometry.coordinates:[e.lngLat.lng,e.lngLat.lat],f?.properties.n);return}
-    const p=[e.lngLat.lng,e.lngLat.lat],z=map.getZoom(),wide=[[e.point.x-8,e.point.y-8],[e.point.x+8,e.point.y+8]],show=f=>{if(f?.layer.id==='sw-hit')hl('pick',f.id);tip.remove();pin.setLngLat(e.lngLat).setHTML((f?note(f):S.tab==='data'?'No sidewalk in either map':'No sidewalk found here')+'<div class="svbox"></div>'+glinks(p)).addTo(map);photo(p)};
+    const p=[e.lngLat.lng,e.lngLat.lat],z=map.getZoom(),wide=[[e.point.x-8,e.point.y-8],[e.point.x+8,e.point.y+8]],show=f=>{if(f?.layer.id==='sw-hit')hl('pick',f.id);tip.remove();pin.setLngLat(e.lngLat).setHTML((f?note(f):S.tab==='data'?'No sidewalk in either map':'No sidewalk found here')+'<div class="svbox"></div>'+glinks(p)).addTo(map);photo(f&&f.geometry.type!=='Point'?snap(f,e.point):p)};
     if(S.tab==='data'||S.level==='s')return show(nearest(map.queryRenderedFeatures(wide,{layers:S.tab==='data'?['cmp']:['sw-hit','sw-all']}),e.point));
     if(S.level==='a'||S.level!=='s'&&z>=13){const hs=z>=12.2&&S.show.score?map.queryRenderedFeatures(wide,{layers:['ho']}):[],h=nearest(hs,e.point),hd=h?dpx(h,e.point):1e9,
         ws=z>=13&&S.show.sw?map.queryRenderedFeatures(wide,{layers:['sw-hit']}):[],w=nearest(ws,e.point),wd=w?dpx(w,e.point):1e9,r=z<15?2.7:z<17?5:12;
