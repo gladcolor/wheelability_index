@@ -19,7 +19,7 @@
     <p class="go"><a class="btn" href="app/">Open the explorer</a><a href="#data">Get the data</a></p>
   </div>
   <figure class="live">
-    <svg id="map" role="img" aria-label="Map of 245 neighborhoods shaded by wheelchair mobility index. Darker is better."></svg>
+    <svg id="map" role="img" aria-label="Map of 245 neighborhoods shaded by wheelchair mobility index. Darker green is better."></svg>
     <div class="dock"><p id="say" aria-live="polite">Drag the dot to change what counts.</p><div id="mix"></div></div>
     <figcaption id="ramp"></figcaption>
   </figure>
@@ -33,6 +33,7 @@
     <p>An ideal network has a sidewalk on both sides of every street. The images show about one-sixth of that length. Even if all of it ran along one side only, it would reach a third of the streets. Applying a minimum width of 0.9&nbsp;m and a maximum slope of 2.86° leaves one-tenth, and requiring a planted strip between the sidewalk and the traffic leaves 3.4%.</p>
     <div id="funnel" class="chart"></div>
   </div>
+  <figure class="full"><img src="img/fig_sidewalks.png" width="1800" height="1280" alt="Six maps. Sidewalks in the county and in central Columbia, colored by width, slope and presence of a planted buffer. Green meets the limit, orange does not, and magenta marks slopes too steep to use." loading="lazy"><figcaption>Green sidewalks meet the limit for width or slope, or have a buffer. Orange ones do not. Magenta ones are steeper than 4.76°, the limit for a ramp, and too steep to use. The lower maps show central Columbia.</figcaption></figure>
 </section>
 
 <section>
@@ -61,7 +62,7 @@
 
 <section>
   <h2>The neighborhood average hides a third of the story</h2>
-  <figure class="full"><img src="img/fig_wmi.png" width="1744" height="971" alt="Two maps of Richland County. Neighborhood and house scores are highest in central Columbia and the northeast suburbs, and lowest in the rural south and east." loading="lazy"></figure>
+  <figure class="full"><img src="img/fig_wmi.png" width="1744" height="893" alt="Two maps of Richland County. Neighborhood and house scores are highest in central Columbia and the northeast suburbs, and lowest in the rural south and east." loading="lazy"></figure>
   <div class="cols even">
     <p>The median neighborhood scores 14 and the best scores 56, so even the strongest areas are far from the ideal. Scores cluster in space (Moran's I&nbsp;=&nbsp;0.62), with central Columbia and the northeast suburbs ahead of the rural south and east.</p>
     <p>About 35% of the variation between houses occurs inside neighborhoods. In a typical neighborhood, the best and worst houses are about 20 points apart. A home seeker needs the house score, because the neighborhood score alone can mislead.</p>
@@ -73,7 +74,7 @@
   <div class="cols even">
     <div>
       <h3>Widths, checked in the field</h3>
-      <p>Widths were measured by hand at 110 sites. The study default, the 20th percentile of many image measurements, reads 0.35&nbsp;m too narrow on average. The median reads 0.19&nbsp;m too wide. The default is therefore cautious, and it understates compliant sidewalk.</p>
+      <p>Widths were measured by hand at 110 sites. The study default, the 20th percentile of many image measurements, reads 0.35&nbsp;m too narrow on average. The median reads 0.19&nbsp;m too wide. Green dots pass the 0.9&nbsp;m limit in the images, and orange dots do not. The default is therefore cautious, and it understates compliant sidewalk.</p>
       <div class="toggle" role="group" aria-label="Width estimate"><button data-k="p20" aria-pressed="true">20th percentile</button><button data-k="med" aria-pressed="false">Median</button></div>
       <div id="field" class="chart"></div>
     </div>
@@ -83,6 +84,18 @@
       <div id="sens" class="chart"></div>
     </div>
   </div>
+  <h3>Sidewalks and signals, checked against OpenStreetMap</h3>
+  <p class="wide">By 16 May 2025, volunteers had drawn about 540&nbsp;km of sidewalk in OpenStreetMap, mostly downtown. The study found 84% of that length. OpenStreetMap also marked 498 intersections with a signal, and 418 of them (84%) match the study. Because OpenStreetMap covers only part of the county, it cannot show how many of the study's sidewalks are false. <a href="app/#m=data">Compare the two maps</a>.</p>
+</section>
+
+<section>
+  <h2>Try it for your own needs</h2>
+  <ul class="limits">
+    <li><b>Score places.</b> Set how much sidewalks, buffers and stop signs count, and set your own limits for slope and width. Every score on the map updates.</li>
+    <li><b>Plan a trip.</b> Pick a start to see the streets and places within reach, or pick a destination to get a route that avoids steep and narrow stretches. The trip is a simulation from the mapped data, not directions.</li>
+    <li><b>Compare maps.</b> See where the study and OpenStreetMap agree, and open any spot in Google Maps or Street View to check it.</li>
+  </ul>
+  <p class="go"><a class="btn" href="app/">Open the explorer</a></p>
 </section>
 
 <section>

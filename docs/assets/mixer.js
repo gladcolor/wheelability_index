@@ -6,8 +6,10 @@ export const PARTS=[
   {key:'sidewalk',label:'Sidewalks',color:'var(--c-sidewalk)'},
   {key:'buffer',label:'Buffers',color:'var(--c-buffer)'},
   {key:'stop',label:'Stop signs',color:'var(--c-stop)'}];
-export const RAMP=['#E3EAF1','#C5D6E8','#A1BEDC','#789FCC','#4F7FB8','#2E62A0','#184683','#0A2C5E'];
-export const BREAKS=[5,10,15,20,30,40,50];
+// Green means easier to get through, orange means a limit is not met. Classes follow the original maps of the study.
+export const RAMP=['#E5F5E0','#BAE4B3','#74C476','#31A354','#006D2C'];
+export const BREAKS=[10,20,30,40];
+export const EASY=['#A3E19D','#52B46B','#266A3E'],HARD='#F59A00',NO='#B5179E';
 export const classOf=v=>{let i=0;while(i<BREAKS.length&&v>=BREAKS[i])i++;return i};
 export const score=(s,w)=>s[0]*w[0]+s[1]*w[1]+s[2]*w[2]; // component scores 0-1, weights in percent, result 0-100
 
@@ -29,10 +31,11 @@ export function createMixer(root,{weights=DEFAULT,scores=null,onChange=()=>{}}={
   el('path',{class:'plate',d:'M'+[A,B,C].map(p=>grow(p,1.13).join(' ')).join('L')+'Z'},svg);
   const domes=el('g',{class:'domes'},svg);
   const at=x=>[(x[0]*A[0]+x[1]*B[0]+x[2]*C[0])/100,(x[0]*A[1]+x[1]*B[1]+x[2]*C[1])/100];
-  const base=scores&&ranks(scores.map(s=>score(s,DEFAULT)));
+  function rescore(sc){const base=sc&&ranks(sc.map(s=>score(s,DEFAULT)));domes.textContent='';
   for(let a=0;a<=100;a+=10)for(let b=0;a+b<=100;b+=10){const x=[a,b,100-a-b],[cx,cy]=at(x);
-    let r=3.4;if(scores){const rho=pearson(ranks(scores.map(s=>score(s,x))),base);r=1.4+4.6*Math.max(0,(rho-.6)/.4)}
-    el('circle',{cx,cy,r:r.toFixed(2)},domes)}
+    let r=3.4;if(sc){const rho=pearson(ranks(sc.map(s=>score(s,x))),base);r=1.4+4.6*Math.max(0,(rho-.6)/.4)}
+    el('circle',{cx,cy,r:r.toFixed(2)},domes)}}
+  rescore(scores);
   const [hx,hy]=at(DEFAULT);el('circle',{class:'home',cx:hx,cy:hy,r:9},svg);
   const txt=(s,x,y,an)=>{const t=el('text',{class:'corner',x,y,'text-anchor':an},svg);t.textContent=s};
   txt('Sidewalks',160,10,'middle');txt('Buffers',12,266,'start');txt('Stop signs',308,266,'end');
@@ -59,5 +62,5 @@ export function createMixer(root,{weights=DEFAULT,scores=null,onChange=()=>{}}={
   svg.addEventListener('pointermove',e=>{if(svg.classList.contains('drag'))fromPointer(e)});
   for(const t of ['pointerup','pointercancel'])svg.addEventListener(t,()=>svg.classList.remove('drag'));
   paint();
-  return {get:()=>[...w],set}
+  return {get:()=>[...w],set,rescore}
 }

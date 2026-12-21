@@ -13,26 +13,73 @@
 <link href="app.css" rel="stylesheet">
 </head>
 <body>
-<aside id="panel" aria-label="Index settings">
-  <header>
-    <h1>Set what matters to you</h1>
-    <p>Drag the blue dot toward what you need most. Every score on the map updates.</p>
-  </header>
-  <section id="mixer" aria-label="Weights"></section>
-  <p class="domekey" id="agree" aria-live="polite"></p>
-  <div class="presets" role="group" aria-label="Weight presets">
-    <button data-w="50,20,30">Study default</button><button data-w="34,33,33">Equal</button><button data-w="70,20,10">Sidewalks first</button><button data-w="25,15,60">Crossings first</button>
+<aside id="panel" aria-label="Settings">
+  <div class="tabs" role="tablist"><button role="tab" data-tab="score" aria-selected="true">Score places</button><button role="tab" data-tab="trip" aria-selected="false">Plan a trip</button><button role="tab" data-tab="data" aria-selected="false">Compare maps</button></div>
+
+  <div data-for="score">
+    <header>
+      <h1>Set what matters to you</h1>
+      <p>Drag the blue dot toward what you need most. Every score on the map updates.</p>
+    </header>
+    <section id="mixer" aria-label="Weights"></section>
+    <p class="domekey" id="agree" aria-live="polite"></p>
+    <div class="presets" role="group" aria-label="Weight presets">
+      <button data-w="50,20,30">Study default</button><button data-w="34,33,33">Equal</button><button data-w="70,20,10">Sidewalks first</button><button data-w="25,15,60">Crossings first</button>
+    </div>
   </div>
 
-  <section class="block">
-    <div class="seg" role="radiogroup" aria-label="Map level">
-      <button role="radio" aria-checked="true" data-level="n">Neighborhoods</button><button role="radio" aria-checked="false" data-level="h">Houses</button>
+  <div data-for="trip" hidden>
+    <header>
+      <h1>See where you can go</h1>
+      <p>Click the map to set a start. The map then shows the streets and places within reach.</p>
+    </header>
+    <dl class="ends2"><dt>Start</dt><dd id="start"></dd><dd><button class="link" id="swap" hidden>Change</button></dd><dt>Destination</dt><dd id="goal"></dd><dd><button class="link" id="clear" hidden>Clear</button></dd></dl>
+    <div id="modes" role="radiogroup" aria-label="Which way to go" hidden></div>
+    <div class="trip"><label><span>Travel time, one way</span><output id="tto"></output><input type="range" id="tt" min="5" max="60" step="5"></label><label><span>Wheelchair speed</span><output id="tvo"></output><input type="range" id="tv" min="1.5" max="7" step="0.5"></label></div>
+  </div>
+
+  <div data-for="data" hidden>
+    <header>
+      <h1>How complete is each map?</h1>
+      <p>The study found sidewalks in street view images. In OpenStreetMap, volunteers draw them. See where the two agree.</p>
+    </header>
+    <div id="cmp"></div>
+  </div>
+
+  <details id="more">
+    <summary>Your limits for slope, width and signals</summary>
+    <label><span>Steepest slope you can manage</span><output id="lsv"></output><input type="range" id="ls" min="0" step="1"></label>
+    <label><span>Narrowest sidewalk you can use</span><output id="lwv"></output><input type="range" id="lw" min="0" step="1"></label>
+    <label data-for="score"><span>Weight for traffic signals</span><output id="lgv"></output><input type="range" id="lg4" min="0" max="50" step="5"></label>
+    <p class="hint">Sidewalks beyond your limits no longer count in the scores and are avoided on trips.<span data-for="score"> A signal weight takes an even share from the other three.</span></p>
+    <button class="link" id="lim-reset" hidden>Back to the study settings</button>
+  </details>
+
+  <div data-for="trip" id="tripsteps" class="block" hidden>
+    <div id="ride" hidden>
+      <div id="trip-out"></div>
+      <div id="sim"><button class="go" id="play">Simulate the ride</button><input type="range" id="simr" min="0" value="0" step="1" aria-label="Position along the route"><p id="now" aria-live="off"></p><h2>Step by step</h2><ol id="steps"></ol></div>
     </div>
+    <div id="where" hidden>
+      <h2>Places you can get to</h2>
+      <p class="hint" id="found" aria-live="polite"></p>
+      <div id="cats" role="group" aria-label="Kind of place"></div>
+      <ul id="places"></ul>
+    </div>
+    <p class="hint">This is a simulation from the sidewalk data of the study, not live directions. Curb ramps, road works and unmapped barriers are not included.</p>
+  </div>
+
+  <section class="block" data-for="score">
+    <div class="seg" role="radiogroup" aria-label="Map level">
+      <button role="radio" aria-checked="true" data-level="n">Neighborhoods</button><button role="radio" aria-checked="false" data-level="h">Houses</button><button role="radio" aria-checked="false" data-level="s">Sidewalks</button>
+    </div>
+    <div class="themes" id="themes" role="group" aria-label="Color sidewalks by" hidden><button data-t="e">Overall</button><button data-t="s">Slope</button><button data-t="w">Width</button><button data-t="b">Buffer</button></div>
     <div id="hist"></div>
-    <label class="min"><span>Hide places scoring below <output id="minv">0</output></span><input id="min" type="range" min="0" max="50" value="0" step="1"></label>
+    <p class="hint" id="lim-note" hidden>House dots keep the study limits for slope and width. Select a house to apply yours.</p>
+    <label class="min" id="minbox"><span>Hide places scoring below <output id="minv">0</output></span><input id="min" type="range" min="0" max="50" value="0" step="1"></label>
   </section>
 
-  <section class="block" id="rankbox">
+  <section class="block" id="rankbox" data-for="score">
     <div class="rowhead"><h2>Neighborhood ranking</h2><button id="flip" class="link">Show lowest</button></div>
     <ol id="rank"></ol>
     <button id="csv" class="link">Download all 245 scores (CSV)</button>
@@ -43,18 +90,10 @@
     <input id="street" list="streets" placeholder="Start typing a street name" aria-label="Street name" autocomplete="off"><datalist id="streets"></datalist>
     <p class="hint" id="streetmsg" aria-live="polite"></p>
   </section>
-
-  <section class="block">
-    <h2>Show on the map</h2>
-    <label class="chk"><input type="checkbox" id="t-sw" checked>Sidewalks and stop signs when zoomed in</label>
-    <ul class="key">
-      <li><i class="ln ok"></i>Sidewalk mostly wide and gentle enough</li>
-      <li><i class="ln bad"></i>Sidewalk mostly too narrow or steep</li>
-      <li><i class="oct"></i>Stop sign <i class="sig"></i>Traffic signal</li>
-    </ul>
-  </section>
   <footer><a href="../">Read the study</a><button id="share" class="link">Copy link to this view</button></footer>
 </aside>
+<details id="layers"><summary>Layers</summary><div><h3>Background</h3><div id="bases" role="group" aria-label="Background map"></div><h3>Show</h3><div id="lays"></div></div></details>
+<details id="legend" open><summary>Legend</summary><div id="lg"></div></details>
 <main id="map" aria-label="Map"></main>
 <section id="card" hidden aria-live="polite" aria-label="Selected place"></section>
 <div id="load" role="status">Loading 145,056 houses</div>

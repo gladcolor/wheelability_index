@@ -2,7 +2,7 @@
 
 Street view images hold enough detail to measure sidewalks and to find the signs and signals that make crossing safer. This project turns those measurements into a wheelchair mobility index (WMI) for 245 neighborhoods and 145,056 houses in Richland County, South Carolina.
 
-**[Read the report](https://gladcolor.github.io/wheelability_index/)** or **[open the explorer](https://gladcolor.github.io/wheelability_index/app/)**, where you can set your own weights.
+**[Read the report](https://gladcolor.github.io/wheelability_index/)** or **[open the explorer](https://gladcolor.github.io/wheelability_index/app/)**. There you can set your own weights and limits for slope and width, see which streets and places a wheelchair user can reach, and compare the sidewalks with OpenStreetMap.
 
 [![The explorer with custom weights. A triangle control sets the weights for sidewalks, buffers and stop signs, and the map recolors.](docs/img/weights.jpg)](https://gladcolor.github.io/wheelability_index/app/)
 
@@ -16,6 +16,8 @@ Street view images hold enough detail to measure sidewalks and to find the signs
 | Neighborhood WMI | median 14.3, highest 56.3 |
 | House WMI | median 15.0, highest 65.1 |
 | Variation in house scores that lies inside neighborhoods | about 35% |
+| OpenStreetMap sidewalks (downloaded 16 May 2025) also found by the study | 84% of about 540 km |
+| Signalized intersections in OpenStreetMap that match the study | 418 of 498 (84%) |
 
 ## How the index works
 
@@ -60,4 +62,4 @@ The code that extracts sidewalks and signs from the images, and the full map lay
 
 ## Sources
 
-Street data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Building locations come from [Microsoft building footprints](https://github.com/microsoft/USBuildingFootprints). Sidewalks, stop signs and signals are derived from Google Street View imagery, which is not redistributed here. The basemap is served by [OpenFreeMap](https://openfreemap.org/).
+Street data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Building locations come from [Microsoft building footprints](https://github.com/microsoft/USBuildingFootprints). Sidewalks, stop signs and signals are derived from Google Street View imagery, which is not redistributed here. The basemap is served by [OpenFreeMap](https://openfreemap.org/). The aerial photo (2023) is from the [South Carolina Revenue and Fiscal Affairs Office](https://rfa.sc.gov/programs-services/geodetic/statewide-aerial-imagery), and the terrain map from the USGS National Map.
