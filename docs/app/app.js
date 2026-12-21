@@ -64,9 +64,9 @@ let compare,nb,NS=[],STUDY,H,streets,net,mixer,trip,table,ctl,labels=[],nodeGrid
 const nName=g=>{const t=g.slice(5,11),n=+t.slice(0,4),d=t.slice(4);return `Tract ${n}${d==='00'?'':'.'+d}, block group ${g[11]}`};
 
 // expressions, so weights and limits recolor every feature without touching the data
-const wmiX=()=>{const g=1-S.sig/100;return ['+',['*',['get','a'],S.w[0]*g],['*',['get','b'],S.w[1]*g],['*',['get','c'],S.w[2]*g],['*',['get','d'],S.sig]]};
+const wmiX=h=>{const g=1-S.sig/100,v=k=>h&&k<'c'?['coalesce',['feature-state',k],['get',k]]:['get',k];return ['+',['*',v('a'),S.w[0]*g],['*',v('b'),S.w[1]*g],['*',v('c'),S.w[2]*g],['*',v('d'),S.sig]]};
 const stepX=(x,b,c)=>['step',x,c[0],...b.flatMap((v,i)=>[v,c[i+1]])];
-const colorX=()=>stepX(wmiX(),BREAKS,RAMP);
+const colorX=h=>stepX(wmiX(h),BREAKS,RAMP);
 const easeX=()=>{const l=limitsOf(S.limits),s=['get','s'],w=['get','w'];return ['case',['>=',s,l.hi],3,['any',['>',s,l.s],['<',w,l.w]],2,['all',['<',s,100],['>=',w,150]],0,1]};
 const themeX=k=>k==='e'?stepX(easeX(),[1,2,3],EASE):stepX(['get',THEMES[k].key],THEMES[k].breaks,THEMES[k].colors);
 const wideX=k=>{const f=k==='w'?stepX(['get','w'],[90,150,200],[.6,1,1.45,2]):1;return ['interpolate',['linear'],['zoom'],...[[9,.9],[12,1.9],[15,4],[17,7]].flatMap(([z,v])=>[z,['*',v,f]])]};
@@ -104,7 +104,7 @@ async function init(){
   nb.features.forEach((f,i)=>{const p=f.properties;f.id=i;p.a=p.sidewalk_score;p.b=p.buffer_score;p.c=p.stop_sign_score;p.d=p.intersections?p.signalized_intersections/p.intersections:0;p.i=i;NS.push([p.a,p.b,p.c,p.d])});
   STUDY=NS.map(s=>[...s]);
   mixer=createMixer($('#mixer'),{weights:S.w,scores:NS,onChange:w=>{S.w=w;schedule()}});
-  $('#mixer .weights').insertAdjacentHTML('beforeend','<label class="sig" style="--k:#F2B500"><span>Traffic signals</span><input type="range" id="lg4" min="0" max="50" step="5" aria-label="Traffic signal weight"><span class="num"><output id="lgv">0%</output></span></label><p class="signote">Signals take an even share from the other three.</p>');
+  $('#mixer .weights').insertAdjacentHTML('beforeend','<label class="sig" style="--k:#F2B500"><span>Traffic signals</span><input type="range" id="lg4" min="0" max="50" step="5" aria-label="Traffic signal weight"><span class="num"><output id="lgv">0%</output></span></label><p class="signote">Sidewalks count only where slope and width are within your limits below. Signals take an even share from the other three.</p>');
   labels=map.getStyle().layers.filter(l=>l.type==='symbol').map(l=>l.id);const label=labels[0],add=(l,b=label)=>map.addLayer(l,b);
   for(const [k,s,z,a] of [['sat','tiles.arcgis.com/tiles/RvqSyw3diI7dTKo5/arcgis/rest/services/SC_2023_RGB',20,'Aerial photo 2023: South Carolina Revenue and Fiscal Affairs Office'],['topo','basemap.nationalmap.gov/arcgis/rest/services/USGSTopo',16,'Terrain: USGS The National Map']]){map.addSource(k,{type:'raster',tiles:[`https://${s}/MapServer/tile/{z}/{y}/{x}`],tileSize:k==='sat'&&devicePixelRatio>1.3?128:256,maxzoom:z,attribution:a});
     add({id:k,type:'raster',source:k,layout:{visibility:'none'},paint:k==='topo'?{'raster-opacity':.8}:{'raster-contrast':.06}})}
@@ -123,7 +123,7 @@ async function init(){
   add({id:'sw-hit',type:'line',source:'sw',minzoom:12,layout:cap,paint:{'line-color':'#000','line-opacity':0,'line-width':14}}); // a wider target for the pointer
   // houses come as tiles cut ahead of time, so the map loads only the ones in view
   map.addSource('ho',{type:'vector',tiles:[location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'')+D+'ho/{z}/{x}/{y}.pbf'],minzoom:7,maxzoom:13,bounds:[-81.333,33.793,-80.612,34.254]});
-  add({id:'ho',type:'circle',source:'ho','source-layer':'houses',paint:{'circle-color':colorX(),'circle-radius':['interpolate',['linear'],['zoom'],9,.7,11.5,1.1,13,1.6,15,2.7,17,5,20,12],'circle-stroke-color':'#22303A','circle-stroke-width':['interpolate',['linear'],['zoom'],14.5,0,16,.6],'circle-opacity':.95}});
+  add({id:'ho',type:'circle',source:'ho','source-layer':'houses',paint:{'circle-color':colorX(true),'circle-radius':['interpolate',['linear'],['zoom'],9,.7,11.5,1.1,13,1.6,15,2.7,17,5,20,12],'circle-stroke-color':'#22303A','circle-stroke-width':['interpolate',['linear'],['zoom'],14.5,0,16,.6],'circle-opacity':.95}});
   map.addSource('cmp',{type:'geojson',data:fc([])});
   add({id:'cmp-case',type:'line',source:'cmp',minzoom:13,layout:cap,paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],13,3.4,17,9],'line-opacity':.85}});
   add({id:'cmp',type:'line',source:'cmp',layout:cap,paint:{'line-color':['match',['get','c'],0,CMP[0][1],1,CMP[1][1],CMP[2][1]],'line-width':['interpolate',['linear'],['zoom'],9,1,12,1.8,15,3.6,17,6]}});
@@ -206,7 +206,7 @@ function view(){const v=(l,x)=>map.setLayoutProperty(l,'visibility',x?'visible':
   map.setFilter('rz',['in',['get','k'],['literal',[...(o.hz?['no','sweat','narrow']:[]),...(o.stop?['stop']:[]),...(o.signal?['signal']:[])]]]);
   map.setPaintProperty('nb-line','line-color',S.base==='sat'?'#fff':D||t||!(S.level==='n'||A)?'#A9B7AF':'#6E8C79');
   map.setPaintProperty('nb','fill-opacity',A?(S.base==='light'?['interpolate',['linear'],['zoom'],11.5,.86,13,.4,15,.2]:['interpolate',['linear'],['zoom'],10,.72,13,.3,15,.12]):S.base==='light'?['interpolate',['linear'],['zoom'],12,.86,14.5,.45]:['interpolate',['linear'],['zoom'],10,.72,14.5,.3]);
-  const fade=v=>A?['interpolate',['linear'],['zoom'],11.6,0,12.4,v]:v;map.setPaintProperty('ho','circle-opacity',F?.22:fade(.95));map.setPaintProperty('ho','circle-stroke-opacity',F?0:fade(1));
+  hoOpacity();
   map.setPaintProperty('sw-all','line-color',themeX(k));map.setPaintProperty('sw-all','line-width',wideX(k));map.setPaintProperty('sw-lv','line-color',themeX('e'));
   // signs on sidewalks: which one, and where it applies. Too-steep signs show at every scale.
   const l=limitsOf(S.limits),hi=k==='e'?l.hi:STEEP,lo=k==='e'?l.s:286,near=['>=',['zoom'],lines?13:14],S_=['get','s'],W_=['get','w'];
@@ -240,17 +240,37 @@ function setBase(b){S.base=b;for(const k of ['sat','topo'])map.setLayoutProperty
 function names(){for(const l of labels)map.setLayoutProperty(l,'visibility',S.show.label&&S.base!=='topo'?'visible':'none')}
 
 // ---------- personal limits
+// ---------- house scores under personal limits: study scores by default, recomputed in workers on request
+let workers=null,rjob=0,rwait=0,rid=0;const HC={},pend=new Map();
+function startWorkers(){const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1)),base=new URL(D,location.href).href;
+  return need('houses').then(()=>Promise.all([...Array(n)].map((_,i)=>new Promise((ok,no)=>{const w=new Worker(new URL('./rescore.js',import.meta.url),{type:'module'});
+    w.onerror=no;w.onmessage=({data:d})=>{if(d.type==='ready')ok(w);else{const q=pend.get(d.id);if(!q)return;q.a.set(d.a,d.from);q.b.set(d.b,d.from);if(!--q.left){pend.delete(d.id);q.ok()}}};
+    w.postMessage({type:'init',base,from:Math.floor(H.n*i/n),to:Math.floor(H.n*(i+1)/n)})}))))}
+const warm=()=>{if(!workers)workers=startWorkers().catch(e=>{workers=null;throw e})};
+// wait until a slider rests, then ask every worker for its share of the houses
+function rescore(){clearTimeout(rwait);rwait=setTimeout(rescoreNow,custom()?200:0)}
+async function rescoreNow(){const job=++rjob,key=S.limits.slope+','+S.limits.width,note=$('#lim-note');
+  if(!custom()){H&&(H.ca=H.cb=null);map.removeFeatureState({source:'ho',sourceLayer:'houses'});note.hidden=true;hist();if(S.sel?.type==='h')card();return}
+  note.hidden=false;note.textContent='Updating the house scores for your limits…';
+  try{if(!HC[key]){warm();const ws=await workers,a=new Float32Array(H.n),b=new Float32Array(H.n),id=++rid;
+      await new Promise(ok=>{pend.set(id,{a,b,left:ws.length,ok});for(const w of ws)w.postMessage({type:'score',id,limits:{...S.limits}})});HC[key]={a,b}}
+    if(job!==rjob)return;const {a,b}=HC[key];H.ca=a;H.cb=b;for(let i=0;i<H.n;i++)map.setFeatureState({source:'ho',sourceLayer:'houses',id:i+1},{a:a[i],b:b[i]});
+    note.textContent='House scores use your limits.';hist();if(S.sel?.type==='h')card()}
+  catch(e){if(job===rjob){workers=null;note.textContent='House scores could not be updated here, so house dots keep the study limits.'}}}
 async function setLimits(quiet){const d=!custom();if(!d&&!table)await need('limits');
   net?.setLimits(S.limits,d?null:table);const I=SLOPES.indexOf(S.limits.slope),J=WIDTHS.indexOf(S.limits.width);
   nb.features.forEach((f,i)=>{const p=f.properties,m=2e3*p.street_km;p.a=NS[i][0]=d?STUDY[i][0]:Math.min(1,table.a[i][I*8+J]/m);p.b=NS[i][1]=d?STUDY[i][1]:Math.min(1,table.b[i][I*8+J]/m)});
-  if(!quiet||!d)map.getSource('nb').setData(nb);mixer.rescore(NS);$('#lim-note').hidden=d||S.tab!=='score'||!['h','a'].includes(S.level);
+  if(!quiet||!d)map.getSource('nb').setData(nb);mixer.rescore(NS);
   $('#ls').value=I;$('#lw').value=J;$('#lsv').textContent=`${S.limits.slope}° (${grade(S.limits.slope)})`;$('#lwv').textContent=S.limits.width.toFixed(1)+' m';$('#lg4').value=S.sig;$('#lgv').textContent=S.sig+'%';
-  $('#lim-reset').hidden=d&&!S.sig;if(quiet)return;apply();if(S.sel&&S.sel.type!=='n'){reach();card()}if(S.tab==='trip')trip?.reach();view();saveHash()}
+  $('#lim-reset').hidden=d&&!S.sig;rescore();if(quiet)return;apply();if(S.sel&&S.sel.type!=='n'){reach();card()}if(S.tab==='trip')trip?.reach();view();saveHash()}
 
 // ---------- repaint on weight change
 let tick=0,late=0;
 function schedule(){cancelAnimationFrame(tick);tick=requestAnimationFrame(()=>{panel();paint('nb');clearTimeout(late);late=setTimeout(()=>{paint('ho');saveHash()},S.level==='h'?90:350)})}
-function paint(id){if(!map.getLayer(id))return;map.setPaintProperty(id,id==='nb'?'fill-color':'circle-color',colorX());map.setFilter(id,filt())}
+function paint(id){if(!map.getLayer(id))return;if(id==='nb'){map.setPaintProperty('nb','fill-color',colorX());map.setFilter('nb',filt())}else{map.setPaintProperty('ho','circle-color',colorX(true));hoOpacity()}}
+// houses hide by opacity, because a filter cannot read the recomputed scores
+function hoOpacity(){const F=focus(),A=S.level==='a',low=v=>S.min?['case',['<',wmiX(true),S.min],0,v]:v,fade=v=>A?['interpolate',['linear'],['zoom'],11.6,0,12.4,low(v)]:low(v);
+  map.setPaintProperty('ho','circle-opacity',F?low(.22):fade(.95));map.setPaintProperty('ho','circle-stroke-opacity',F?0:fade(1))}
 function apply(){panel();paint('nb');paint('ho')}
 let base;
 function panel(){
@@ -269,7 +289,7 @@ function hist(){const k=S.level==='s'?'sw':S.level==='h'?'houses':null;
   if(S.level==='s')return histSw();
   const N=11,bin=v=>Math.min(N-1,Math.floor(v/5)),c=new Array(N).fill(0);let n; // bars of 5 points, last one open
   const nbh=S.level!=='h';if(nbh){n=NS.length;for(const s of NS)c[bin(total(s))]++}
-  else{n=H.n;const g=(1-S.sig/100)/1e4,[p,q,r]=S.w.map(x=>x*g),z=S.sig/1e4;for(let i=0;i<n;i++)c[bin(H.a[i]*p+H.b[i]*q+H.c[i]*r+H.d[i]*z)]++}
+  else{n=H.n;const g=(1-S.sig/100)/1e4,[p,q,r]=S.w.map(x=>x*g),z=S.sig/1e4,ca=H.ca,cb=H.cb;for(let i=0;i<n;i++)c[bin((ca?ca[i]*1e4:H.a[i])*p+(cb?cb[i]*1e4:H.b[i])*q+H.c[i]*r+H.d[i]*z)]++}
   const W=330,B=84,bw=W/N,m=Math.max(...c);
   $('#hist').innerHTML=`<svg viewBox="0 0 ${W} 112" role="img" aria-label="${nbh?'Neighborhoods':'Houses'} by score. ${c.map((x,i)=>`${i*5} to ${i<N-1?i*5+5:100}: ${x}`).join('; ')}">`+
     c.map((x,i)=>{const h=Math.max(x?2:0,(B-20)*x/m),lo=i*5,off=S.min&&(i<N-1?lo+5:101)<=S.min;
@@ -289,7 +309,7 @@ function histSw(){ // kilometers of sidewalk in each class
 function select(sel,opt,stay){S.sel=sel;if(!sel||sel.type==='n')map.getSource('reach').setData(fc([]));
   map.getSource('sel').setData(fc(!sel?[]:sel.type==='n'?[nb.features[sel.i]]:[pt(sel.p,{icon:'house'})]));if(opt)Object.assign(S.trip,opt);
   build();
-  if(sel&&sel.type!=='n'&&!stay){const wide=innerWidth>820,b=new maplibregl.LngLatBounds(sel.p,sel.p);sel.t?.lines.forEach(q=>q.forEach(l=>l.forEach(p=>b.extend(p))));map.fitBounds(b,{padding:wide?{right:Math.min(390,innerWidth*.3),left:Math.min(300,innerWidth*.23),top:40,bottom:40}:30,maxZoom:15.5,duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:600})}
+  // the map stays where it is: a click selects, it does not move the view
   view();saveHash()}
 function build(){const c=$('#card');if(!S.sel){c.hidden=true;return}c.hidden=false;const n=S.sel.type==='n';
   c.innerHTML=`<div class="top"><h2></h2><button class="x" title="Clear the selection (Esc)"><span aria-hidden="true">&#x2715;</span> Close</button></div><div class="big"><b></b><span></span></div><div class="stack"></div>`+
@@ -308,8 +328,8 @@ const travelFlat=(p,m)=>net.travel(p,m,'flat');
 function card(){const c=$('#card'),z=S.sel;let s,facts,head,sub;
   if(z.type==='n'){const p=nb.features[z.i].properties;s=NS[z.i];const v=NS.map(total),r=v.filter(x=>x>v[z.i]).length+1;head=nName(p.geoid);sub=`of 100<br>Ranked ${r} of ${v.length}`;
     facts=`${p.street_km.toFixed(1)} km of streets, ${(2*p.street_km*s[0]).toFixed(1)} km of sidewalk within the width and slope limits, ${(2*p.street_km*s[1]).toFixed(1)} km of it buffered. ${p.stop_signs} stop signs and ${p.signalized_intersections} signals at ${p.intersections} intersections.`}
-  else{const t=z.t,pub=S.trip.min===TRIP.min&&S.trip.kmh===TRIP.kmh&&!S.avoid&&!custom()&&z.h!=null;s=pub?H.s(z.h):t?.s;
-    head=(z.h!=null?'House':'Point')+(t?.street?` near ${t.street}`:'');sub='of 100<br>'+(pub?'Score for this house in the study':'Live estimate');
+  else{const t=z.t,std=S.trip.min===TRIP.min&&S.trip.kmh===TRIP.kmh&&!S.avoid&&z.h!=null,mine=std&&custom()&&H.ca,pub=std&&(!custom()||mine);s=mine?[H.ca[z.h],H.cb[z.h],...H.s(z.h).slice(2)]:pub?H.s(z.h):t?.s;
+    head=(z.h!=null?'House':'Point')+(t?.street?` near ${t.street}`:'');sub='of 100<br>'+(mine?'Score for this house with your limits':pub?'Score for this house in the study':'Live estimate');
     $('#tm').textContent=S.trip.min+' min';$('#ts').textContent=S.trip.kmh.toFixed(1)+' km/h';c.querySelectorAll('.mins button').forEach(x=>{const on=+x.dataset.m===S.trip.min;x.setAttribute('aria-checked',on);x.tabIndex=on||!MINS.includes(S.trip.min)&&x.dataset.m==='20'?0:-1});
     facts=t?`${(t.R/1000).toFixed(1)} km of streets within reach, up to ${(S.trip.min/60*S.trip.kmh).toFixed(2)} km from the door, with ${t.t} stop signs and ${t.g} signals at ${t.I} intersections.`:'No street was found nearby.';
     c.querySelector('.note').textContent=pub?'':'Live estimates add up facilities along reachable streets. With the study settings they differ from the study scores by less than 1 point on average.';
@@ -327,7 +347,7 @@ function setTab(t,first){if(t==='trip'&&!trip)return after(['net'],()=>setTab(t,
   if(t==='trip'){trip.draw();if(trip.T.from)trip.reach()}else if(t==='data')compare.open();else{for(const q of ['reach','route','places','sel'])map.getSource(q).setData(fc([]));apply();setLevel(S.level)}
   $('#panel').scrollTop=0;view();if(!first)saveHash()}
 function setLevel(l){S.level=l;for(const k in S.show)if(!touched.has(k))S.show[k]=byDefault(l,k);$$('#lays input').forEach(i=>i.checked=S.show[i.dataset.k]);$$('.seg button').forEach(b=>{const on=b.dataset.level===l;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
-  $('#themes').hidden=l!=='s';$('#minbox').hidden=l==='s';$('#lim-note').hidden=!custom()||!['h','a'].includes(l);hist();if(S.sel&&(l==='s'||l!=='a'&&(S.sel.type==='n')!==(l==='n')))select(null);view();saveHash()}
+  $('#themes').hidden=l!=='s';$('#minbox').hidden=l==='s';hist();if(S.sel&&(l==='s'||l!=='a'&&(S.sel.type==='n')!==(l==='n')))select(null);view();saveHash()}
 function setTheme(t){S.theme=t;$$('#themes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));if(S.level==='s'){hist();view();saveHash()}}
 let tip,pin; // hover note, and the note that stays after a click
 const swNote=p=>{const l=limitsOf(S.limits),k=easeOf(p.s,p.w,l);return `${THEMES.e.labels[k]}<small>${(p.w/100).toFixed(1)} m wide${p.w<l.w?', too narrow':''}<br>${(p.s/100).toFixed(1)}° slope${p.s>=l.hi?', too steep':p.s>l.s?', steep':''}<br>${p.b?'Planted buffer':'No planted buffer'}</small>`};
@@ -340,7 +360,7 @@ function bind(){
   $('#rank').onclick=e=>{const b=e.target.closest('button');if(b)goNb(+b.dataset.i)};
   $$('#themes button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));setTheme(S.theme);
   // personal limits, traffic signals
-  $('#ls').max=SLOPES.length-1;$('#lw').max=WIDTHS.length-1;
+  $('#ls').max=SLOPES.length-1;$('#lw').max=WIDTHS.length-1;for(const e of ['#ls','#lw'])for(const t of ['pointerdown','focus'])$(e).addEventListener(t,()=>{need('limits');warm()},{once:true});
   $('#ls').oninput=e=>{S.limits.slope=SLOPES[+e.target.value];setLimits()};$('#lw').oninput=e=>{S.limits.width=WIDTHS[+e.target.value];setLimits()};
   $('#lg4').oninput=e=>{S.sig=+e.target.value;$('#lgv').textContent=S.sig+'%';$('#lim-reset').hidden=!custom()&&!S.sig;schedule()};
   $('#lim-reset').onclick=()=>{S.limits={...LIM};S.sig=0;setLimits()};if(custom()||S.sig)$('#more').open=true;

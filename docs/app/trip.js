@@ -32,6 +32,9 @@ export function createTrip({map,net,S,REACH,bandFC,onChange}){
     if(fit){const r=S.trip.min/60*S.trip.kmh*1000*.8,dx=r/92000,dy=r/111000,pad=innerWidth>820?{top:30,bottom:30,left:300,right:30}:30;
       map.fitBounds([[T.from[0]-dx,T.from[1]-dy],[T.from[0]+dx,T.from[1]+dy]],{padding:pad,maxZoom:15.4,duration:reduced()?0:600})}
     if(T.to)plan();else route=alt=null;draw();find()}
+  // move only when the route would run off screen; a click on the map already shows where it goes
+  const inView=b=>{const c=map.getCanvas(),w=c.clientWidth,h=c.clientHeight,m=24;
+    return [b.getSouthWest(),b.getNorthEast(),b.getNorthWest(),b.getSouthEast()].every(l=>{const p=map.project(l);return p.x>=m&&p.x<=w-m&&p.y>=m&&p.y<=h-m})};
   const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   function plan(){const far=net.travel(T.from,1e6,T.mode);route=far&&net.route(far,T.to);const s=T.mode==='any'?null:net.travel(T.from,1e6,'any');alt=s&&net.route(s,T.to);pos=0}
@@ -86,8 +89,8 @@ export function createTrip({map,net,S,REACH,bandFC,onChange}){
     const f=t=>{if(!t0)t0=t;const d=(t-t0)/1000;t0=t;place(pos+Math.min(d,.1)*v);if(pos>=route.m-.5){stop();return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
 
   function hide(){rider?.remove();shown=0}
-  function setTo(p,name=''){hide();T.to=p;T.toName=name;stop();if(p&&T.from){plan();const b=new maplibregl.LngLatBounds(T.from,T.from);b.extend(p);for(const x of [route,alt])x?.segs.forEach(s=>s.c.forEach(q=>b.extend(q)));map.fitBounds(b,{padding:innerWidth>820?{top:60,bottom:60,left:320,right:60}:40,maxZoom:16,duration:reduced()?0:600})}else route=alt=null;draw();if(!p)find()}
-  function setFrom(p){hide();T.from=p;T.to=null;T.toName='';route=alt=null;if(!p){R=null;places=[]}reach(true)}
+  function setTo(p,name=''){hide();T.to=p;T.toName=name;stop();if(p&&T.from){plan();const b=new maplibregl.LngLatBounds(T.from,T.from);b.extend(p);for(const x of [route,alt])x?.segs.forEach(s=>s.c.forEach(q=>b.extend(q)));const pad=innerWidth>820?{top:60,bottom:60,left:320,right:60}:40;if(!inView(b))map.fitBounds(b,{padding:pad,maxZoom:16,duration:reduced()?0:600})}else route=alt=null;draw();if(!p)find()}
+  function setFrom(p){hide();T.from=p;T.to=null;T.toName='';route=alt=null;if(!p){R=null;places=[]}reach(false)} // the view stays put
   $('#modes').onchange=e=>{T.mode=e.target.value;hide();reach(false)};
   $('#cats').onclick=e=>{const b=e.target.closest('button');if(b){T.cat=b.dataset.c;list()}};
   $('#places').onclick=e=>{const b=e.target.closest('button');if(b){const p=places[+b.dataset.i];setTo(p.c,p.n)}};

@@ -51,6 +51,7 @@
     <label><span>Steepest slope you can manage</span><output id="lsv"></output><input type="range" id="ls" min="0" step="1"></label>
     <label><span>Narrowest sidewalk you can use</span><output id="lwv"></output><input type="range" id="lw" min="0" step="1"></label>
     <p class="hint">Sidewalks beyond your limits no longer count in the scores and are avoided on trips.</p>
+    <p class="hint" id="lim-note" role="status" hidden></p>
     <button class="link" id="lim-reset" hidden>Back to the study settings</button>
   </details>
 
@@ -74,7 +75,6 @@
     </div>
     <div class="themes" id="themes" role="group" aria-label="Color sidewalks by" hidden><button data-t="e">Overall</button><button data-t="s">Slope</button><button data-t="w">Width</button><button data-t="b">Buffer</button></div>
     <div id="hist"></div>
-    <p class="hint" id="lim-note" hidden>House dots keep the study limits for slope and width. Select a house to apply yours.</p>
     <label class="min" id="minbox"><span>Hide places scoring below <output id="minv">0</output></span><input id="min" type="range" min="0" max="50" value="0" step="1"></label>
   </section>
 
