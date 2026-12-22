@@ -8,14 +8,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 30 28H2z' fill='%23F2B500'/%3E%3Ccircle cx='16' cy='20' r='5' fill='%231F5FA8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="assets/base.css?v=4ef0e33d" rel="stylesheet"><link href="assets/report.css?v=4ef0e33d" rel="stylesheet">
+<link href="assets/base.css?v=9f80b811" rel="stylesheet"><link href="assets/report.css?v=9f80b811" rel="stylesheet">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the findings</a>
 <header class="hero">
   <div class="intro">
     <h1>Wheelchair mobility, measured street by street</h1>
-    <p>Street view images hold enough detail to measure sidewalks and find the signs and signals that make crossing safer. We used them to score every neighborhood and 145,056 houses in Richland County, South Carolina.</p>
+    <p>An index built only from street view images scores 245 neighborhoods and 145,056 houses in Richland County, South Carolina.</p>
     <p class="go"><a class="btn" href="app/">Open the explorer</a><a href="#data">Get the data</a></p>
   </div>
   <figure class="live">
@@ -29,8 +29,13 @@
 <main id="main">
 <section>
   <h2>Most streets have no sidewalk</h2>
+  <ul class="facts">
+    <li><b>1/6</b>of the ideal sidewalk length exists</li>
+    <li><b>1/10</b>meets the width and slope limits</li>
+    <li><b>3.4%</b>also has a planted buffer</li>
+  </ul>
   <div class="cols">
-    <p>An ideal network has a sidewalk on both sides of every street. The images show about one-sixth of that length. Even if all of it ran along one side only, it would reach a third of the streets. Applying a minimum width of 0.9&nbsp;m and a maximum slope of 2.86° leaves one-tenth, and requiring a planted strip between the sidewalk and the traffic leaves 3.4%.</p>
+    <p>The ideal is a sidewalk on both sides of every street. The limits are a width of at least 0.9&nbsp;m and a slope of at most 2.86°.</p>
     <div id="funnel" class="chart"></div>
   </div>
   <figure class="full"><img src="img/fig_sidewalks.png" width="1800" height="1280" alt="Six maps. Sidewalks in the county and in central Columbia, colored by width, slope and presence of a planted buffer. Green meets the limit, orange does not, and magenta marks slopes too steep to use." loading="lazy"><figcaption>Green sidewalks meet the limit for width or slope, or have a buffer. Orange ones do not. Magenta ones are steeper than 4.76°, the limit for a ramp, and too steep to use. The lower maps show central Columbia.</figcaption></figure>
@@ -39,15 +44,15 @@
 <section>
   <h2>Two in five intersections show no signal or stop sign</h2>
   <div class="cols">
-    <p>Signals cluster downtown and along commercial roads, and stop signs cover the residential streets. No control was detected at the remaining 6,822 intersections. Some may have controls the camera did not capture.</p>
+    <p>Signals cluster downtown and along commercial roads. Stop signs cover the residential streets. Some intersections may have controls the camera missed.</p>
     <div id="control" class="chart"></div>
   </div>
 </section>
 
 <section>
-  <h2>How the index is built</h2>
+  <h2>Each place is measured against an ideal that scores 100</h2>
   <div class="cols">
-    <p>Each place is compared with an ideal version of itself, which would score 100. Three component scores are weighted and added. The study uses the weights on the right as a demonstration. They are meant to be changed, and the explorer lets you do that.</p>
+    <p>Three component scores are weighted and added. The study weights are a starting point. Set your own in the explorer.</p>
     <table class="spec">
       <thead><tr><th scope="col">Component</th><th scope="col">What it compares</th><th scope="col">Study weight</th></tr></thead>
       <tbody>
@@ -57,43 +62,67 @@
       </tbody>
     </table>
   </div>
-  <p class="wide">Neighborhoods are census block groups. A house is scored over the streets its resident could reach in 20 minutes at 2.5&nbsp;km/h, which is about 0.83&nbsp;km from the door.</p>
+  <details class="more"><summary>Neighborhoods, houses and signals</summary>
+    <p>Neighborhoods are census block groups as drawn for the 2020 Census, the current boundaries. A house is scored over the streets its resident could reach in 20 minutes at 2.5&nbsp;km/h, about 0.83&nbsp;km from the door. The explorer can add traffic signals as a fourth component: the share of intersections with a signal.</p>
+  </details>
 </section>
 
 <section>
   <h2>The neighborhood average hides a third of the story</h2>
+  <ul class="facts">
+    <li><b>14</b>median neighborhood score. The best scores 56.</li>
+    <li><b>35%</b>of the variation between houses lies inside neighborhoods</li>
+    <li><b>20 points</b>between the best and worst house in a typical neighborhood</li>
+  </ul>
   <figure class="full"><img src="img/fig_wmi.png" width="1744" height="893" alt="Two maps of Richland County. Neighborhood and house scores are highest in central Columbia and the northeast suburbs, and lowest in the rural south and east." loading="lazy"></figure>
-  <div class="cols even">
-    <p>The median neighborhood scores 14 and the best scores 56, so even the strongest areas are far from the ideal. Scores cluster in space (Moran's I&nbsp;=&nbsp;0.62), with central Columbia and the northeast suburbs ahead of the rural south and east.</p>
-    <p>About 35% of the variation between houses occurs inside neighborhoods. In a typical neighborhood, the best and worst houses are about 20 points apart. A home seeker needs the house score, because the neighborhood score alone can mislead.</p>
-  </div>
+  <p class="wide">Check the house, not only the neighborhood. Scores cluster in space (Moran's I&nbsp;=&nbsp;0.62): central Columbia and the northeast suburbs lead, and the rural south and east trail.</p>
 </section>
 
 <section>
-  <h2>How far to trust the numbers</h2>
+  <h2>People who find walking hard live where scores are lower</h2>
+  <ul class="facts">
+    <li><b>0.89</b>their average score, relative to all residents</li>
+    <li><b>26.5%</b>live in the lowest-scoring fifth of neighborhoods, against 19.1% of all residents</li>
+    <li><b>34</b>neighborhoods combine high need with a low score. 40,447 people live there.</li>
+  </ul>
+  <figure class="full"><img src="img/fig_equity.png" width="1800" height="932" alt="Left, a map of block groups by need and index: high-need, low-index areas, in magenta, cover the rural south and several areas north and west of Columbia. Right, a dot plot of each group's average score relative to all residents: residents with ambulatory difficulty 0.89, aged 65 and over 0.97, Black 0.95, White 1.06, below poverty 1.05, households without a vehicle 1.14." loading="lazy"><figcaption>Need combines the shares of residents aged 65 and over, residents with ambulatory difficulty, and households without a vehicle. High need is the top third; a low index is the bottom third. Lines show 95% intervals.</figcaption></figure>
+  <p class="wide">Income shows no clear link to the score. Households without a car live, on average, where scores are higher, because they concentrate in the denser city.</p>
+  <details class="more"><summary>How this was measured</summary>
+    <p>Population data are American Community Survey 2020–2024 five-year estimates by block group. Ambulatory difficulty is published only by tract, so each block group takes its tract's share. A group's score is the average over the neighborhoods where its members live, weighted by their number, with 95% bootstrap intervals. The link to walking difficulty holds after allowing for housing density (Spearman partial ρ&nbsp;=&nbsp;−0.32). These are area averages, not individual trips, and survey estimates carry sampling error.</p>
+  </details>
+</section>
+
+<section>
+  <h2>Rankings hold, and sidewalk width is the main uncertainty</h2>
+  <ul class="facts">
+    <li><b>0.95+</b>rank correlation with the study ranking under 11 other assumptions</li>
+    <li><b>0.35&nbsp;m</b>how much narrower the default width reads than field measurements</li>
+    <li><b>84%</b>of OpenStreetMap sidewalks were also found in the images</li>
+  </ul>
   <div class="cols even">
     <div>
-      <h3>Widths, checked in the field</h3>
-      <p>Widths were measured by hand at 110 sites. The study default, the 20th percentile of many image measurements, reads 0.35&nbsp;m too narrow on average. The median reads 0.19&nbsp;m too wide. Green dots pass the 0.9&nbsp;m limit in the images, and orange dots do not. The default is therefore cautious, and it understates compliant sidewalk.</p>
+      <h3>Widths, checked at 110 field sites</h3>
+      <p>The default, the 20th percentile of image measurements, is cautious. The median reads 0.19&nbsp;m too wide. Dots in green pass the 0.9&nbsp;m limit; orange ones do not.</p>
       <div class="toggle" role="group" aria-label="Width estimate"><button data-k="p20" aria-pressed="true">20th percentile</button><button data-k="med" aria-pressed="false">Median</button></div>
       <div id="field" class="chart"></div>
     </div>
     <div>
       <h3>Rankings, under other assumptions</h3>
-      <p>Scores move when the rules change, but the order of neighborhoods barely does. Each row recomputes the index with one assumption changed. A value of 1 means an identical ranking.</p>
+      <p>Each row changes one assumption. A value of 1 means an identical ranking.</p>
       <div id="sens" class="chart"></div>
     </div>
   </div>
-  <h3>Sidewalks and signals, checked against OpenStreetMap</h3>
-  <p class="wide">By 16 May 2025, volunteers had drawn about 540&nbsp;km of sidewalk in OpenStreetMap, mostly downtown. The study found 84% of that length. OpenStreetMap also marked 498 intersections with a signal, and 418 of them (84%) match the study. Because OpenStreetMap covers only part of the county, it cannot show how many of the study's sidewalks are false. <a href="app/#m=data">Compare the two maps</a>.</p>
+  <details class="more"><summary>The OpenStreetMap check</summary>
+    <p>By 16 May 2025, volunteers had drawn about 540&nbsp;km of sidewalk in OpenStreetMap, mostly downtown. The study found 84% of that length, and 418 of its 498 signals (84%). Because OpenStreetMap covers only part of the county, it cannot show how many of the study's sidewalks are false. <a href="app/#m=data">Compare the two maps</a>.</p>
+  </details>
 </section>
 
 <section>
   <h2>Try it for your own needs</h2>
   <ul class="limits">
-    <li><b>Score places.</b> Set how much sidewalks, buffers and stop signs count, and set your own limits for slope and width. Every score on the map updates.</li>
-    <li><b>Plan a trip.</b> Pick a start to see the streets and places within reach, or pick a destination to get a route that avoids steep and narrow stretches. The trip is a simulation from the mapped data, not directions.</li>
-    <li><b>Compare maps.</b> See where the study and OpenStreetMap agree, and open any spot in Google Maps or Street View to check it.</li>
+    <li><b>Score places</b>Set the weights and your own slope and width limits.</li>
+    <li><b>Plan a trip</b>See what is within reach, or route around steep and narrow stretches.</li>
+    <li><b>Compare maps</b>See where the study and OpenStreetMap agree.</li>
   </ul>
   <p class="go"><a class="btn" href="app/">Open the explorer</a></p>
 </section>
@@ -101,11 +130,11 @@
 <section>
   <h2>What the index leaves out</h2>
   <ul class="limits">
-    <li><b>Curb ramps, surface and crosswalks.</b> A missing ramp can block a trip on a street that scores well. These were not mapped.</li>
-    <li><b>Traffic volume.</b> A quiet rural road without a sidewalk may be easier to use than its score suggests. Compare places with similar traffic.</li>
-    <li><b>Different chairs and users.</b> Manual and powered chairs handle slope and distance differently. The explorer lets you change speed and travel time, but the scores were not tested with wheelchair users.</li>
-    <li><b>Legal compliance.</b> “Meets the limits” refers to the width and slope thresholds used here. It is not an ADA inspection.</li>
-    <li><b>Dates and coverage.</b> Images come from different years, and gated or new streets may be missing.</li>
+    <li><b>Curb ramps, surface and crosswalks</b>Not mapped. A missing ramp can block a street that scores well.</li>
+    <li><b>Traffic volume</b>A quiet rural road without a sidewalk may be easier than its score suggests.</li>
+    <li><b>Different chairs and users</b>The scores were not tested with wheelchair users.</li>
+    <li><b>Legal compliance</b>Meeting the limits here is not an ADA inspection.</li>
+    <li><b>Dates and coverage</b>Images span several years; gated or new streets may be missing.</li>
   </ul>
 </section>
 
@@ -118,10 +147,10 @@
       <tr><th scope="row"><a href="data/sensitivity.csv" download>sensitivity.csv</a></th><td>Neighborhood results under 12 sets of assumptions</td><td>12</td></tr>
     </tbody>
   </table>
-  <p class="wide">House scores and sidewalk lines can be viewed in the explorer. Street data © OpenStreetMap contributors. Building locations come from Microsoft building footprints, and measurements are derived from Google Street View imagery. No street view images are redistributed here.</p>
+  <p class="wide">House scores and sidewalk lines can be viewed in the explorer. Street data © OpenStreetMap contributors. Building locations come from Microsoft building footprints, and measurements are derived from Google Street View imagery; no street view images are redistributed here. Population data: U.S. Census Bureau, American Community Survey 2020–2024.</p>
 </section>
 </main>
 <footer><p>Author details are withheld for now.</p><a class="btn" href="app/">Open the explorer</a></footer>
-<script type="module" src="assets/report.js?v=4ef0e33d"></script>
+<script type="module" src="assets/report.js?v=9f80b811"></script>
 </body>
 </html>

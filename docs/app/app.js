@@ -1,9 +1,9 @@
-import {createMixer,DEFAULT,PARTS,RAMP,BREAKS,EASY,HARD,NO,classOf,score,toHundred,ranks,pearson} from '../assets/mixer.js?v=4ef0e33d';
-import {SIGN,PICT} from '../assets/symbols.js?v=4ef0e33d';
-import {createNet,poly,part,meters,limitsOf,easeOf,STEEP} from './net.js?v=4ef0e33d';
-import {createTrip,dist} from './trip.js?v=4ef0e33d';
-import {createCompare,CMP} from './compare.js?v=4ef0e33d';
-import {glinks,gsv,gthumb} from './links.js?v=4ef0e33d';
+import {createMixer,DEFAULT,PARTS,RAMP,BREAKS,EASY,HARD,NO,classOf,score,toHundred,ranks,pearson} from '../assets/mixer.js?v=9f80b811';
+import {SIGN,PICT} from '../assets/symbols.js?v=9f80b811';
+import {createNet,poly,part,meters,limitsOf,easeOf,STEEP} from './net.js?v=9f80b811';
+import {createTrip,dist} from './trip.js?v=9f80b811';
+import {createCompare,CMP} from './compare.js?v=9f80b811';
+import {glinks,gsv,gthumb} from './links.js?v=9f80b811';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],D='data/';
 const HOME={bounds:[[-81.345,33.743],[-80.596,34.269]],fitBoundsOptions:{padding:18}};
 const TRIP={min:20,kmh:2.5},LIM={slope:2.86,width:.9};
@@ -104,7 +104,7 @@ async function init(){
   nb.features.forEach((f,i)=>{const p=f.properties;f.id=i;p.a=p.sidewalk_score;p.b=p.buffer_score;p.c=p.stop_sign_score;p.d=p.intersections?p.signalized_intersections/p.intersections:0;p.i=i;NS.push([p.a,p.b,p.c,p.d])});
   STUDY=NS.map(s=>[...s]);
   mixer=createMixer($('#mixer'),{weights:S.w,scores:NS,onChange:w=>{S.w=w;schedule()}});
-  $('#mixer .weights').insertAdjacentHTML('beforeend','<label class="sig" style="--k:#F2B500"><span>Traffic signals</span><input type="range" id="lg4" min="0" max="50" step="5" aria-label="Traffic signal weight"><span class="num"><output id="lgv">0%</output></span></label><p class="signote">Sidewalks count only where slope and width are within your limits below. Signals take an even share from the other three.</p>');
+  $('#mixer .weights').insertAdjacentHTML('beforeend','<label class="sig" style="--k:#F2B500"><span>Traffic signals</span><input type="range" id="lg4" min="0" max="50" step="5" aria-label="Traffic signal weight"><span class="num"><output id="lgv">0%</output></span></label><p class="signote">Signals take an equal share from the other three.</p>');
   labels=map.getStyle().layers.filter(l=>l.type==='symbol').map(l=>l.id);const label=labels[0],add=(l,b=label)=>map.addLayer(l,b);
   for(const [k,s,z,a] of [['sat','tiles.arcgis.com/tiles/RvqSyw3diI7dTKo5/arcgis/rest/services/SC_2023_RGB',20,'Aerial photo 2023: South Carolina Revenue and Fiscal Affairs Office'],['topo','basemap.nationalmap.gov/arcgis/rest/services/USGSTopo',16,'Terrain: USGS The National Map']]){map.addSource(k,{type:'raster',tiles:[`https://${s}/MapServer/tile/{z}/{y}/{x}`],tileSize:k==='sat'&&devicePixelRatio>1.3?128:256,maxzoom:z,attribution:a});
     add({id:k,type:'raster',source:k,layout:{visibility:'none'},paint:k==='topo'?{'raster-opacity':.8}:{'raster-contrast':.06}})}
@@ -243,7 +243,7 @@ function names(){for(const l of labels)map.setLayoutProperty(l,'visibility',S.sh
 // ---------- house scores under personal limits: study scores by default, recomputed in workers on request
 let workers=null,rjob=0,rwait=0,rid=0;const HC={},pend=new Map();
 function startWorkers(){const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1)),base=new URL(D,location.href).href;
-  return need('houses').then(()=>Promise.all([...Array(n)].map((_,i)=>new Promise((ok,no)=>{const w=new Worker(new URL('./rescore.js?v=4ef0e33d',import.meta.url),{type:'module'});
+  return need('houses').then(()=>Promise.all([...Array(n)].map((_,i)=>new Promise((ok,no)=>{const w=new Worker(new URL('./rescore.js?v=9f80b811',import.meta.url),{type:'module'});
     w.onerror=no;w.onmessage=({data:d})=>{if(d.type==='ready')ok(w);else{const q=pend.get(d.id);if(!q)return;q.a.set(d.a,d.from);q.b.set(d.b,d.from);if(!--q.left){pend.delete(d.id);q.ok()}}};
     w.postMessage({type:'init',base,from:Math.floor(H.n*i/n),to:Math.floor(H.n*(i+1)/n)})}))))}
 const warm=()=>{if(!workers)workers=startWorkers().catch(e=>{workers=null;throw e})};
@@ -276,7 +276,7 @@ let base;
 function panel(){
   const v=NS.map(total),r=ranks(v),n=v.length;base??=ranks(STUDY.map(s=>score(s,DEFAULT)));
   const rho=pearson(r,base),same=S.w.every((x,i)=>x===DEFAULT[i])&&!S.sig&&!custom();
-  $('#agree').textContent=same?'You are using the study default. Larger domes mark mixes that rank neighborhoods much like it does.':`These settings rank neighborhoods ${rho>.97?'almost exactly as':rho>.9?'much as':rho>.8?'broadly as':'quite differently from how'} the study default does (rank correlation ${rho.toFixed(2)}).`;
+  $('#agree').textContent=same?'Study default. Bigger dots give rankings closer to it.':`${rho>.97?'Almost the same ranking as':rho>.9?'A ranking similar to':rho>.8?'A ranking broadly like':'A ranking unlike'} the study default (rank correlation ${rho.toFixed(2)}).`;
   $$('.presets button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===String(S.w))));
   hist();
   const o=v.map((_,i)=>i).sort((a,b)=>S.low?v[a]-v[b]:v[b]-v[a]).slice(0,7);
@@ -313,8 +313,8 @@ function select(sel,opt,stay){S.sel=sel;if(!sel||sel.type==='n')map.getSource('r
   view();saveHash()}
 function build(){const c=$('#card');if(!S.sel){c.hidden=true;return}c.hidden=false;const n=S.sel.type==='n';
   c.innerHTML=`<div class="top"><h2></h2><button class="x" title="Clear the selection (Esc)"><span aria-hidden="true">&#x2715;</span> Close</button></div><div class="big"><b></b><span></span></div><div class="stack"></div>`+
-   (n?'':`<section class="within"><h3>Streets within reach in <output id="tm"></output></h3><div class="mins" role="radiogroup" aria-label="Travel time, one way">${MINS.map(m=>`<button role="radio" data-m="${m}">${m}</button>`).join('')}<span>min</span></div>
-    <div class="reachbar"></div><label class="speed"><span>Wheelchair speed</span><output id="ts"></output><input type="range" id="tsr" min="1.5" max="7" step="0.5"></label><label class="chk"><input type="checkbox" id="tsa">Stay off streets that are too steep</label><p class="std">The study used 20 minutes at 2.5 km/h, about 0.8 km.</p></section>`)+
+   (n?'':`<section class="within"><h3>Streets within reach in <output id="tm"></output> <button type="button" class="tip" aria-label="About travel time" data-tip="The study used 20 minutes at 2.5 km/h, about 0.8 km from the door.">i</button></h3><div class="mins" role="radiogroup" aria-label="Travel time, one way">${MINS.map(m=>`<button role="radio" data-m="${m}">${m}</button>`).join('')}<span>min</span></div>
+    <div class="reachbar"></div><label class="speed"><span>Wheelchair speed</span><output id="ts"></output><input type="range" id="tsr" min="1.5" max="7" step="0.5"></label><label class="chk"><input type="checkbox" id="tsa">Stay off streets that are too steep</label></section>`)+
    `<table><thead><tr><th>Component</th><th>Score</th><th>Weight</th><th>Points</th></tr></thead><tbody></tbody></table><p class="facts"></p>${S.sel.p?glinks(S.sel.p):''}`+(n?'':`<p class="note"></p><button class="go" id="gotrip">See where you can go from here</button>`);
   c.querySelector('.x').onclick=()=>select(null);
   if(!n){const b=$('#tsr'),v=$('#tsa'),f=()=>{reach();card();view();saveHash()};b.value=S.trip.kmh;v.checked=S.avoid;
@@ -332,8 +332,8 @@ function card(){const c=$('#card'),z=S.sel;let s,facts,head,sub;
     head=(z.h!=null?'House':'Point')+(t?.street?` near ${t.street}`:'');sub='of 100<br>'+(mine?'Score for this house with your limits':pub?'Score for this house in the study':'Live estimate');
     $('#tm').textContent=S.trip.min+' min';$('#ts').textContent=S.trip.kmh.toFixed(1)+' km/h';c.querySelectorAll('.mins button').forEach(x=>{const on=+x.dataset.m===S.trip.min;x.setAttribute('aria-checked',on);x.tabIndex=on||!MINS.includes(S.trip.min)&&x.dataset.m==='20'?0:-1});
     facts=t?`${(t.R/1000).toFixed(1)} km of streets within reach, up to ${(S.trip.min/60*S.trip.kmh).toFixed(2)} km from the door, with ${t.t} stop signs and ${t.g} signals at ${t.I} intersections.`:'No street was found nearby.';
-    c.querySelector('.note').textContent=pub?'':'Live estimates add up facilities along reachable streets. With the study settings they differ from the study scores by less than 1 point on average.';
-    c.querySelector('.reachbar').innerHTML=t?bars(t.km):'';c.querySelector('.std').hidden=S.trip.min===TRIP.min&&S.trip.kmh===TRIP.kmh}
+    c.querySelector('.note').textContent=pub?'':'A live estimate from the streets within reach. At the study settings it is within 1 point of the study score on average.';
+    c.querySelector('.reachbar').innerHTML=t?bars(t.km):''}
   c.querySelector('h2').textContent=head;c.querySelector('.big span').innerHTML=sub;c.querySelector('.facts').textContent=facts;
   if(!s){c.querySelector('.big b').textContent='n/a';return}
   const P=S.sig?[...PARTS,{label:'Signals',color:'#F2B500'}]:PARTS,W=[...S.w.map(x=>x*(1-S.sig/100)),S.sig],pts=P.map((_,i)=>(s[i]??0)*W[i]);c.querySelector('.big b').textContent=pts.reduce((a,b)=>a+b,0).toFixed(0);

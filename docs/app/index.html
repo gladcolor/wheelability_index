@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-<link href="../assets/base.css?v=4ef0e33d" rel="stylesheet">
-<link href="app.css?v=4ef0e33d" rel="stylesheet">
+<link href="../assets/base.css?v=9f80b811" rel="stylesheet">
+<link href="app.css?v=9f80b811" rel="stylesheet">
 </head>
 <body>
 <aside id="panel" aria-label="Settings">
@@ -27,7 +27,7 @@
   <div data-for="score">
     <header>
       <h1>Set what matters to you</h1>
-      <p>Drag the blue dot toward what you need most. Every score on the map updates.</p>
+      <p>Drag the blue dot toward what matters most to you.</p>
     </header>
     <section id="mixer" aria-label="Weights"></section>
     <div class="presets" role="group" aria-label="Weight presets">
@@ -39,7 +39,6 @@
   <div data-for="trip" hidden>
     <header>
       <h1>See where you can go</h1>
-      <p>Click the map to set a start. The map then shows the streets and places within reach.</p>
     </header>
     <dl class="ends2"><dt>Start</dt><dd id="start"></dd><dd><button class="link" id="swap" hidden>Change</button></dd><dt>Destination</dt><dd id="goal"></dd><dd><button class="link" id="clear" hidden>Clear</button></dd></dl>
     <div id="modes" role="radiogroup" aria-label="Which way to go" hidden></div>
@@ -48,8 +47,8 @@
 
   <div data-for="data" hidden>
     <header>
-      <h1>How complete is each map?</h1>
-      <p>The study found sidewalks in street view images. In OpenStreetMap, volunteers draw them. See where the two agree.</p>
+      <h1>Street view maps far more sidewalk</h1>
+      <p>Sidewalks found in street view images, against those drawn by OpenStreetMap volunteers.</p>
     </header>
     <div id="cmp"></div>
   </div>
@@ -58,7 +57,7 @@
     <summary>Your limits for slope and width</summary>
     <label><span>Steepest slope you can manage</span><output id="lsv"></output><input type="range" id="ls" min="0" step="1"></label>
     <label><span>Narrowest sidewalk you can use</span><output id="lwv"></output><input type="range" id="lw" min="0" step="1"></label>
-    <p class="hint">Sidewalks beyond your limits no longer count in the scores and are avoided on trips.</p>
+    <p class="hint">Steeper or narrower sidewalks stop counting and are avoided on trips.</p>
     <p class="hint" id="lim-note" role="status" hidden></p>
     <button class="link" id="lim-reset" hidden>Back to the study settings</button>
   </details>
@@ -74,7 +73,7 @@
       <div id="cats" role="group" aria-label="Kind of place"></div>
       <ul id="places"></ul>
     </div>
-    <p class="hint">This is a simulation from the sidewalk data of the study, not live directions. Curb ramps, road works and unmapped barriers are not included.</p>
+    <details class="more"><summary>About these trips</summary><p>A simulation from the study's sidewalk data, not live directions. Curb ramps, road works and other barriers are not included.</p></details>
   </div>
 
 
@@ -97,6 +96,6 @@
 <section id="card" hidden aria-live="polite" aria-label="Selected place"></section>
 <div id="load" role="status">Loading the map</div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script type="module" src="app.js?v=4ef0e33d"></script>
+<script type="module" src="app.js?v=9f80b811"></script>
 </body>
 </html>
