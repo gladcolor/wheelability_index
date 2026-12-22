@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 30 28H2z' fill='%23F2B500'/%3E%3Ccircle cx='16' cy='20' r='5' fill='%231F5FA8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="assets/base.css?v=9f80b811" rel="stylesheet"><link href="assets/report.css?v=9f80b811" rel="stylesheet">
+<link href="assets/base.css?v=2643b28c" rel="stylesheet"><link href="assets/report.css?v=2643b28c" rel="stylesheet">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the findings</a>
@@ -34,9 +34,12 @@
     <li><b>1/10</b>meets the width and slope limits</li>
     <li><b>3.4%</b>also has a planted buffer</li>
   </ul>
-  <div class="cols">
-    <p>The ideal is a sidewalk on both sides of every street. The limits are a width of at least 0.9&nbsp;m and a slope of at most 2.86°.</p>
-    <div id="funnel" class="chart"></div>
+  <div class="cols even">
+    <div>
+      <p>The ideal is a sidewalk on both sides of every street. The limits are a width of at least 0.9&nbsp;m and a slope of at most 2.86°.</p>
+      <div id="funnel" class="chart"></div>
+    </div>
+    <figure class="scene"><img src="img/street.jpg" width="1400" height="933" alt="Illustration of a suburban street. A person in a wheelchair travels along a smooth sidewalk that ends at the next intersection. Beyond it there are only lawns beside the road." loading="lazy"><figcaption>Where the sidewalk ends, so does the trip. Illustration made with AI, not a real place.</figcaption></figure>
   </div>
   <figure class="full"><img src="img/fig_sidewalks.png" width="1800" height="1280" alt="Six maps. Sidewalks in the county and in central Columbia, colored by width, slope and presence of a planted buffer. Green meets the limit, orange does not, and magenta marks slopes too steep to use." loading="lazy"><figcaption>Green sidewalks meet the limit for width or slope, or have a buffer. Orange ones do not. Magenta ones are steeper than 4.76°, the limit for a ramp, and too steep to use. The lower maps show central Columbia.</figcaption></figure>
 </section>
@@ -151,6 +154,6 @@
 </section>
 </main>
 <footer><p>Author details are withheld for now.</p><a class="btn" href="app/">Open the explorer</a></footer>
-<script type="module" src="assets/report.js?v=9f80b811"></script>
+<script type="module" src="assets/report.js?v=2643b28c"></script>
 </body>
 </html>

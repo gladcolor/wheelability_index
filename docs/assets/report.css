@@ -62,3 +62,5 @@ details.more p{margin:.6rem 0 0;color:var(--asphalt-2)}
 .full figcaption{font-size:.9rem;color:var(--asphalt-2);margin-top:.5rem;max-width:62em}
 .limits b{margin-bottom:.15rem}
 @media (prefers-reduced-motion:reduce){details.more summary::before{transition:none}}
+.scene{margin:0}.scene img{width:100%;height:auto;display:block;mix-blend-mode:multiply}.scene figcaption{font-size:.9rem;color:var(--asphalt-2);margin-top:.4rem}
+.cols.even>div>p+.chart{margin-top:1.4rem}
