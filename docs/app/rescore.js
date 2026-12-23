@@ -3,7 +3,7 @@
 // limits adds up the sidewalk within the 20-minute area (833 m, every street, shortest way, as in the study).
 // A house's new score is its study score times (new length / length under the study limits), so the
 // study limits give back the study scores exactly.
-import {createNet} from './net.js?v=2643b28c';
+import {createNet} from './net.js?v=3da6d53e';
 const BUDGET=20/60*2.5*1000,LIM={slope:2.86,width:.9};
 let st,sw,tab,net,from,to,hx,hy,ha,hb,gk,gf,gof,gid,base,off,adjE,len,su,sv,nn;
 

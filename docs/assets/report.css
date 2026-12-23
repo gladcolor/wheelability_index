@@ -64,3 +64,16 @@ details.more p{margin:.6rem 0 0;color:var(--asphalt-2)}
 @media (prefers-reduced-motion:reduce){details.more summary::before{transition:none}}
 .scene{margin:0}.scene img{width:100%;height:auto;display:block;mix-blend-mode:multiply}.scene figcaption{font-size:.9rem;color:var(--asphalt-2);margin-top:.4rem}
 .cols.even>div>p+.chart{margin-top:1.4rem}
+
+.steps{list-style:none;counter-reset:s;padding:0;margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem clamp(1rem,2vw,1.8rem)}
+.steps li{counter-increment:s;min-width:0}.steps h3{margin:.8rem 0 0}.steps h3::before{content:counter(s) ". "}
+.steps p{margin:.25rem 0 0;font-size:.97rem;line-height:1.42}
+.steps svg{display:block;width:100%;height:auto;background:var(--concrete)}
+.steps text{font-size:13px;font-weight:700;fill:var(--asphalt);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.sky{fill:#DDE5E9}.lawn{fill:#C3CDC6}.house{fill:#AEBAC0}.tree{fill:#93A49A}.trunk{stroke:#7F8E86;stroke-width:3}.road{fill:#87949B}.lane{stroke:#fff;stroke-width:2;fill:none}.walk{fill:#E9ECEC}.pole{stroke:#5F6E77;stroke-width:2.5}.sign{fill:#6B7A83;stroke:#fff;stroke-width:1.5}
+.m-buf{fill:var(--c-buffer)}.m-walk{fill:var(--c-sidewalk)}.m-sign{fill:var(--c-stop);stroke:#fff;stroke-width:1.5}.m-box{fill:none;stroke:var(--asphalt);stroke-width:2}
+.f-walk{fill:var(--c-sidewalk);fill-opacity:.22;stroke:var(--c-sidewalk);stroke-width:1.5}
+.dim{fill:none;stroke:var(--sign-deep);stroke-width:2.2;stroke-linejoin:round}.ray{stroke:var(--sign-deep);stroke-width:1.8;stroke-dasharray:4 3}.dot{fill:var(--c-stop);stroke:#fff;stroke-width:1.5}
+.st{stroke:#fff;stroke-width:10;fill:none}.got{stroke:var(--c-sidewalk);stroke-width:3.6;fill:none}.gap{stroke:#8A979E;stroke-width:1.8;stroke-dasharray:4 4;fill:none}.stopdot{fill:var(--c-stop);stroke:#fff;stroke-width:1.5}.reach{fill:none;stroke:var(--sign);stroke-width:2}.home{fill:var(--sign-deep);stroke:#fff;stroke-width:1.5}
+@media (max-width:1000px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}

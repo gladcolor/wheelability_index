@@ -1,9 +1,9 @@
-import {createMixer,DEFAULT,PARTS,RAMP,BREAKS,EASY,HARD,NO,classOf,score,toHundred,ranks,pearson} from '../assets/mixer.js?v=2643b28c';
-import {SIGN,PICT} from '../assets/symbols.js?v=2643b28c';
-import {createNet,poly,part,meters,limitsOf,easeOf,STEEP} from './net.js?v=2643b28c';
-import {createTrip,dist} from './trip.js?v=2643b28c';
-import {createCompare,CMP} from './compare.js?v=2643b28c';
-import {glinks,gsv,gthumb} from './links.js?v=2643b28c';
+import {createMixer,DEFAULT,PARTS,RAMP,BREAKS,EASY,HARD,NO,classOf,score,toHundred,ranks,pearson} from '../assets/mixer.js?v=3da6d53e';
+import {SIGN,PICT} from '../assets/symbols.js?v=3da6d53e';
+import {createNet,poly,part,meters,limitsOf,easeOf,STEEP} from './net.js?v=3da6d53e';
+import {createTrip,dist} from './trip.js?v=3da6d53e';
+import {createCompare,CMP} from './compare.js?v=3da6d53e';
+import {glinks,gsv,gthumb} from './links.js?v=3da6d53e';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],D='data/';
 const HOME={bounds:[[-81.345,33.743],[-80.596,34.269]],fitBoundsOptions:{padding:18}};
 const TRIP={min:20,kmh:2.5},LIM={slope:2.86,width:.9};
@@ -243,7 +243,7 @@ function names(){for(const l of labels)map.setLayoutProperty(l,'visibility',S.sh
 // ---------- house scores under personal limits: study scores by default, recomputed in workers on request
 let workers=null,rjob=0,rwait=0,rid=0;const HC={},pend=new Map();
 function startWorkers(){const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1)),base=new URL(D,location.href).href;
-  return need('houses').then(()=>Promise.all([...Array(n)].map((_,i)=>new Promise((ok,no)=>{const w=new Worker(new URL('./rescore.js?v=2643b28c',import.meta.url),{type:'module'});
+  return need('houses').then(()=>Promise.all([...Array(n)].map((_,i)=>new Promise((ok,no)=>{const w=new Worker(new URL('./rescore.js?v=3da6d53e',import.meta.url),{type:'module'});
     w.onerror=no;w.onmessage=({data:d})=>{if(d.type==='ready')ok(w);else{const q=pend.get(d.id);if(!q)return;q.a.set(d.a,d.from);q.b.set(d.b,d.from);if(!--q.left){pend.delete(d.id);q.ok()}}};
     w.postMessage({type:'init',base,from:Math.floor(H.n*i/n),to:Math.floor(H.n*(i+1)/n)})}))))}
 const warm=()=>{if(!workers)workers=startWorkers().catch(e=>{workers=null;throw e})};

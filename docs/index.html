@@ -8,14 +8,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 30 28H2z' fill='%23F2B500'/%3E%3Ccircle cx='16' cy='20' r='5' fill='%231F5FA8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="assets/base.css?v=2643b28c" rel="stylesheet"><link href="assets/report.css?v=2643b28c" rel="stylesheet">
+<link href="assets/base.css?v=3da6d53e" rel="stylesheet"><link href="assets/report.css?v=3da6d53e" rel="stylesheet">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the findings</a>
 <header class="hero">
   <div class="intro">
     <h1>Wheelchair mobility, measured street by street</h1>
-    <p>An index built only from street view images scores 245 neighborhoods and 145,056 houses in Richland County, South Carolina.</p>
+    <p>One source, street view images, supplies every street facility in this index. It scores 245 neighborhoods and 145,056 houses in Richland County, South Carolina.</p>
     <p class="go"><a class="btn" href="app/">Open the explorer</a><a href="#data">Get the data</a></p>
   </div>
   <figure class="live">
@@ -27,6 +27,28 @@
 <div class="strip" aria-hidden="true"></div>
 
 <main id="main">
+<section id="method">
+  <h2>AI and geometry turn street view images into one score</h2>
+  <ol class="steps">
+    <li><svg viewBox="0 0 240 150" role="img" aria-label="Drawing of a street with a sidewalk, a grass strip and a stop sign, as the camera sees it."><symbol id="street" viewBox="0 0 240 150"><rect class="sky" width="240" height="66"/><rect class="lawn" y="66" width="240" height="84"/>
+      <path class="house" d="M184 66V44l18-13 18 13v22zM30 66V50l14-9 14 9v16z"/><circle class="tree" cx="168" cy="46" r="13"/><path class="trunk" d="M168 56v12"/><circle class="tree" cx="14" cy="44" r="15"/><path class="trunk" d="M14 56v14"/>
+      <path class="road" d="M91.3 66L102.7 66L140.0 150L-30.0 150Z"/><path class="lane" d="M94.0 72L89.0 82M84.0 92L76.0 108M68.0 124L55.0 150"/><path class="walk" d="M105.3 66L108.8 66L232.0 150L180.0 150Z"/>
+      <path class="pole" d="M136 56V114"/><polygon class="sign" points="139.4,47.7 144.3,52.6 144.3,59.4 139.4,64.3 132.6,64.3 127.7,59.4 127.7,52.6 132.6,47.7"/></symbol><use href="#street"/></svg>
+      <h3>Collect</h3><p>About 539,000 street view panoramas, with depth maps, cover 73% of the street length.</p></li>
+    <li><svg viewBox="0 0 240 150" role="img" aria-label="The same street with the sidewalk, the grass strip and the stop sign marked."><use href="#street" opacity=".45"/><path class="m-buf" d="M102.7 66L105.3 66L180.0 150L140.0 150Z"/><path class="m-walk" d="M105.3 66L108.8 66L232.0 150L180.0 150Z"/><rect class="m-box" x="122" y="42" width="28" height="28"/><polygon class="m-sign" points="139.4,47.7 144.3,52.6 144.3,59.4 139.4,64.3 132.6,64.3 127.7,59.4 127.7,52.6 132.6,47.7"/><text x="236" y="98" text-anchor="end">sidewalk</text><text class="on" x="136" y="142" text-anchor="middle">buffer</text><text x="118" y="38" text-anchor="end">stop sign</text></svg>
+      <h3>Recognize</h3><p>AI models find sidewalks, buffers, stop signs and signals. A language model removes false stop signs.</p></li>
+    <li><svg viewBox="0 0 240 150" role="img" aria-label="The same street with the sidewalk width, the slope and the position of the stop sign measured."><use href="#street" opacity=".28"/><path class="f-walk" d="M105.3 66L108.8 66L232.0 150L180.0 150Z"/><path class="dim" d="M165.8 134H208.5M165.8 128v12M208.5 128v12"/><text x="187.2" y="124" text-anchor="middle">width</text><path class="ray" d="M62 148L136 114"/><circle class="dot" cx="136" cy="114" r="4"/><text x="126" y="110" text-anchor="end">position</text><path class="dim" d="M14 98H62L62 84Z"/><text x="38" y="113" text-anchor="middle">slope</text></svg>
+      <h3>Measure</h3><p>Depth maps give sidewalk width. The tilt of the camera car gives slope. The known size of a stop sign helps place it on the map.</p></li>
+    <li><svg viewBox="0 0 240 150" role="img" aria-label="Street map around one house. Solid green lines are sidewalks that were found, dashed lines are sidewalks that an ideal street would have."><path class="st" d="M52 -4V154"/><path class="st" d="M120 -4V154"/><path class="st" d="M188 -4V154"/><path class="st" d="M-4 26H244"/><path class="st" d="M-4 75H244"/><path class="st" d="M-4 124H244"/><path class="gap" d="M60 83L112 83M112 34L112 67M60 34L112 34M128 34L180 34M60 116L112 116M128 116L180 116M60 34L60 67M60 83L60 116M180 34L180 67M180 83L180 116"/><path class="got" d="M60 67L112 67M128 67L180 67M128 83L180 83M128 34L128 67M112 83L112 116M128 83L128 116"/><circle class="stopdot" cx="120" cy="75" r="4.5"/><circle class="stopdot" cx="188" cy="75" r="4.5"/><circle class="stopdot" cx="120" cy="124" r="4.5"/><circle class="reach" cx="152" cy="58" r="54"/><path class="home" d="M143 62V53l9-7 9 7v9z"/></svg>
+      <h3>Score</h3><p>The streets around a house, or in a neighborhood, are compared with an ideal that scores 100. Dashed lines are missing sidewalk.</p></li>
+  </ol>
+  <details class="more"><summary>Tools and data</summary>
+    <p><b>Sidewalks and buffers:</b> Seamless Scene Segmentation labels each image, and the depth map places the labels on the ground. Width is measured every 0.5&nbsp;m along the street with the <a href="https://doi.org/10.1080/17538947.2026.2678084">SIM framework</a>.</p>
+    <p><b>Stop signs and signals:</b> YOLOv5 finds stop signs, GPT-4o checks them, and SIM places them on the map. Grounding DINO finds signals.</p>
+    <p><b>Streets and houses:</b> OpenStreetMap and Microsoft building footprints only define where facilities are counted.</p>
+  </details>
+</section>
+
 <section>
   <h2>Most streets have no sidewalk</h2>
   <ul class="facts">
@@ -154,6 +176,6 @@
 </section>
 </main>
 <footer><p>Author details are withheld for now.</p><a class="btn" href="app/">Open the explorer</a></footer>
-<script type="module" src="assets/report.js?v=2643b28c"></script>
+<script type="module" src="assets/report.js?v=3da6d53e"></script>
 </body>
 </html>
